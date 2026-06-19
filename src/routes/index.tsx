@@ -195,7 +195,7 @@ function ChatApp() {
     updateActive((c) => ({ ...c, messages: [], title: "New chat" }));
   };
 
-  const send = (text?: string) => {
+  const send = async(text?: string) => {
     const content = (text ?? input).trim();
     if (!content || isTyping) return;
     const userMsg: Message = {
@@ -213,18 +213,42 @@ function ChatApp() {
     setInput("");
     setIsTyping(true);
 
-    const delay = 700 + Math.random() * 900;
-    setTimeout(() => {
+    try {
+      const response = await fetch(
+        "http://localhost:8000/chat",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            message: content,
+            model: model,
+          }),
+        }
+      );
+    
+      const data = await response.json();
+    
       const aiMsg: Message = {
         id: uid(),
         role: "assistant",
-        content: mockReply(content, model),
+        content: data.response,
         model,
         timestamp: Date.now(),
       };
-      updateActive((c) => ({ ...c, messages: [...c.messages, aiMsg] }));
+    
+      updateActive((c) => ({
+        ...c,
+        messages: [...c.messages, aiMsg],
+      }));
+    }
+    catch(error){
+      console.error(error);
+    }
+    finally{
       setIsTyping(false);
-    }, delay);
+    }
   };
 
   const handleKey = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
