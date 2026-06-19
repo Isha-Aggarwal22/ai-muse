@@ -1,12 +1,15 @@
-def get_response(model: str):
+from services.gemini_service import get_gemini_response
+from services.openai_service import get_openai_response
 
-    if model == "openai":
-        return "OpenAI selected"
+def get_response(message: str, model: str):
 
-    elif model == "gemini":
-        return "Gemini selected"
+    if model == "gemini":
+        return get_gemini_response(message)
+
+    elif model == "openai":
+        return get_openai_response(message)
 
     elif model == "claude":
-        return "Claude selected"
+        return "Claude not connected yet"
 
     return "Unknown model"

@@ -28,21 +28,10 @@ def home():
 @app.post("/chat")
 def chat(request: ChatRequest):
 
-    if request.model == "gemini":
-        response = get_gemini_response(
-            request.message
-        )
-
-    elif request.model == "openai":
-        response = get_openai_response(
-        request.message
+    response = get_response(
+        request.message,
+        request.model
     )
-
-    elif request.model == "claude":
-        response = "Claude not connected yet"
-
-    else:
-        response = "Unknown model"
 
     return {
         "response": response

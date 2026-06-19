@@ -1,6 +1,7 @@
 import os
 from openai import OpenAI
 from dotenv import load_dotenv
+from app.config.system_prompt import AI_MUSE_SYSTEM_PROMPT
 
 load_dotenv()
 
@@ -11,8 +12,12 @@ client = OpenAI(
 def get_openai_response(message: str):
 
     response = client.chat.completions.create(
-        model="gpt-4.1-mini",
+        model="gpt-4o-mini",
         messages=[
+            {
+                "role": "system",
+                "content": AI_MUSE_SYSTEM_PROMPT
+            },
             {
                 "role": "user",
                 "content": message
