@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from services.chat_service import get_response
 from services.gemini_service import get_gemini_response
 from services.openai_service import get_openai_response
+from routers.chat_router import router as chat_router
 
 app = FastAPI()
 app.add_middleware(
@@ -14,6 +15,8 @@ app.add_middleware(
     allow_headers=["*"],
     
 )
+
+app.include_router(chat_router)
 
 class ChatRequest(BaseModel):
     message: str
