@@ -17,6 +17,7 @@ import {
   Menu,
   X,
   User,
+  PencilLine,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,6 +27,18 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import {
+  getChats,
+  createChat,
+  updateChat,
+  deleteChat,
+} from "@/services/chatApi";
+
+import {
+  createMessage,
+  getMessages,
+} from "@/services/messageApi";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -89,7 +102,7 @@ const MODELS: Record<ModelId, ModelMeta> = {
 };
 
 interface Message {
-  id: string;
+  id: number | string;
   role: "user" | "assistant";
   content: string;
   model?: ModelId;
@@ -97,11 +110,10 @@ interface Message {
 }
 
 interface Chat {
-  id: string;
+  id: number;
   title: string;
   messages: Message[];
   model: ModelId;
-  createdAt: number;
 }
 
 const SUGGESTIONS = [
@@ -141,16 +153,8 @@ function ChatApp() {
   const [model, setModel] = useState<ModelId>("openai");
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
-  const [chats, setChats] = useState<Chat[]>(() => [
-    {
-      id: uid(),
-      title: "New chat",
-      messages: [],
-      model: "openai",
-      createdAt: Date.now(),
-    },
-  ]);
-  const [activeId, setActiveId] = useState<string>(() => "");
+  const [chats, setChats] = useState<Chat[]>([]);
+  const [activeId, setActiveId] =useState<number | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -171,6 +175,25 @@ function ChatApp() {
     });
   }, [activeChat?.messages.length, isTyping]);
 
+  useEffect(() => {
+    loadChats();
+  }, []);
+  
+  const loadChats = async () => {
+    try {
+      const data = await getChats();
+  
+      setChats(
+        data.map((chat: any) => ({
+          ...chat,
+          messages: [],
+        }))
+      );
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   const updateActive = useCallback(
     (updater: (c: Chat) => Chat) => {
       setChats((prev) => prev.map((c) => (c.id === activeId ? updater(c) : c)));
@@ -178,17 +201,93 @@ function ChatApp() {
     [activeId],
   );
 
-  const newChat = () => {
-    const c: Chat = {
-      id: uid(),
-      title: "New chat",
-      messages: [],
-      model,
-      createdAt: Date.now(),
-    };
-    setChats((prev) => [c, ...prev]);
-    setActiveId(c.id);
-    setMobileOpen(false);
+  const newChat = async () => {
+    try {
+      const chat = await createChat(
+        "New Chat",
+        model
+      );
+  
+      const newDbChat: Chat = {
+        ...chat,
+        messages: [],
+      };
+  
+      setChats((prev) => [
+        newDbChat,
+        ...prev,
+      ]);
+  
+      setActiveId(chat.id);
+  
+      setMobileOpen(false);
+  
+    } catch (error) {
+      console.error(error);
+    }
+  };
+  const renameChat = async (
+    chatId: number,
+    currentTitle: string
+  ) => {
+  
+    const newTitle = prompt(
+      "Enter new chat name",
+      currentTitle
+    );
+  
+    if (!newTitle) return;
+  
+    try {
+  
+      await updateChat(
+        chatId,
+        newTitle
+      );
+  
+      setChats((prev) =>
+        prev.map((chat) =>
+          chat.id === chatId
+            ? {
+                ...chat,
+                title: newTitle,
+              }
+            : chat
+        )
+      );
+  
+    } catch (error) {
+      console.error(error);
+    }
+  };
+    
+  const removeChat = async (
+    chatId: number
+  ) => {
+  
+    const confirmed = window.confirm(
+      "Delete this chat?"
+    );
+  
+    if (!confirmed) return;
+  
+    try {
+  
+      await deleteChat(chatId);
+  
+      setChats((prev) =>
+        prev.filter(
+          (chat) => chat.id !== chatId
+        )
+      );
+  
+      if (activeId === chatId) {
+        setActiveId(null);
+      }
+  
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   const clearChat = () => {
@@ -204,6 +303,13 @@ function ChatApp() {
       content,
       timestamp: Date.now(),
     };
+    if (!activeId) return;
+
+await createMessage(
+  activeId,
+  "user",
+  content
+);
     updateActive((c) => ({
       ...c,
       messages: [...c.messages, userMsg],
@@ -222,6 +328,7 @@ function ChatApp() {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
+            chat_id: activeId,
             message: content,
             model: model,
           }),
@@ -229,6 +336,11 @@ function ChatApp() {
       );
     
       const data = await response.json();
+      await createMessage(
+        activeId,
+        "assistant",
+        data.response
+      );
     
       const aiMsg: Message = {
         id: uid(),
@@ -300,7 +412,7 @@ function ChatApp() {
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 text-white shadow-md">
               <Sparkles className="h-4 w-4" />
             </div>
-            <span className="truncate font-semibold tracking-tight">AI Chatbot</span>
+            <span className="truncate font-semibold tracking-tight">QicForge</span>
           </div>
           <button
             onClick={() => {
@@ -337,10 +449,31 @@ function ChatApp() {
             {chats.map((c) => (
               <button
                 key={c.id}
-                onClick={() => {
+                onClick={async () => {
                   setActiveId(c.id);
                   setModel(c.model);
                   setMobileOpen(false);
+                
+                  try {
+                    const messages = await getMessages(c.id);
+                
+                    setChats((prev) =>
+                      prev.map((chat) =>
+                        chat.id === c.id
+                          ? {
+                              ...chat,
+                              messages: messages.map((m: any) => ({
+                                id: m.id,
+                                role: m.role,
+                                content: m.content,
+                              })),
+                            }
+                          : chat
+                      )
+                    );
+                  } catch (error) {
+                    console.error(error);
+                  }
                 }}
                 className={cn(
                   "group flex items-center gap-2 truncate rounded-lg px-3 py-2 text-left text-sm transition-colors",
@@ -352,23 +485,40 @@ function ChatApp() {
                 title={c.title}
               >
                 <MessageSquare className="h-4 w-4 shrink-0 opacity-70" />
-                {sidebarOpen && <span className="truncate">{c.title}</span>}
+                {sidebarOpen && (
+  <div className="flex items-center gap-2 w-full">
+
+    <span className="truncate flex-1">
+      {c.title}
+    </span>
+
+    <button
+  onClick={(e) => {
+    e.stopPropagation();
+    renameChat(c.id, c.title);
+  }}
+  className="text-muted-foreground hover:text-foreground"
+>
+<PencilLine className="h-4 w-4" />
+</button>
+
+<button
+  onClick={(e) => {
+    e.stopPropagation();
+    removeChat(c.id);
+  }}
+  className="text-muted-foreground hover:text-red-500"
+>
+  <Trash2 className="h-4 w-4" />
+</button>
+
+  </div>
+)}
               </button>
             ))}
           </div>
         </div>
 
-        <div className="border-t border-sidebar-border p-3">
-          <button
-            className={cn(
-              "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-sidebar-foreground/80 hover:bg-sidebar-accent",
-              !sidebarOpen && "md:justify-center md:px-2",
-            )}
-          >
-            <Settings className="h-4 w-4 shrink-0" />
-            {sidebarOpen && <span>Settings</span>}
-          </button>
-        </div>
       </aside>
 
       {/* Main area */}
@@ -629,8 +779,15 @@ function MessageBubble({ message }: { message: Message }) {
   );
 }
 
-function FormattedContent({ content }: { content: string }) {
-  // Minimal markdown-ish: paragraphs, code blocks, bold, italics, bullets
+function FormattedContent({
+  content,
+}: {
+  content?: string;
+}) {
+
+  if (!content) {
+    return null;
+  }
   const blocks = content.split(/```/);
   return (
     <div className="space-y-2">
