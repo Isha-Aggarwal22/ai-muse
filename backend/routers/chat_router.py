@@ -119,6 +119,9 @@ def delete_chat(
     if not chat:
         return {"error": "Chat not found"}
 
+    db.query(Message)\
+    .filter(Message.chat_id == chat_id)\
+    .delete()
     db.delete(chat)
     db.commit()
 

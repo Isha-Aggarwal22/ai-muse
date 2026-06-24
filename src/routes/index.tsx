@@ -104,7 +104,7 @@ const MODELS: Record<ModelId, ModelMeta> = {
 interface Message {
   id: number | string;
   role: "user" | "assistant";
-  content: string;
+  content: any;
   model?: ModelId;
   timestamp: number;
 }
@@ -305,17 +305,16 @@ function ChatApp() {
     };
     if (!activeId) return;
 
-await createMessage(
-  activeId,
-  "user",
-  content
-);
     updateActive((c) => ({
       ...c,
       messages: [...c.messages, userMsg],
       title: c.messages.length === 0 ? content.slice(0, 40) : c.title,
       model,
     }));
+    await updateChat(
+      activeId,
+      content.slice(0, 40)
+    );
     setInput("");
     setIsTyping(true);
 
@@ -336,11 +335,8 @@ await createMessage(
       );
     
       const data = await response.json();
-      await createMessage(
-        activeId,
-        "assistant",
-        data.response
-      );
+      console.log("RESPONSE:", data.response);
+      console.log("TYPE:", typeof data.response);
     
       const aiMsg: Message = {
         id: uid(),
@@ -782,16 +778,62 @@ function MessageBubble({ message }: { message: Message }) {
 function FormattedContent({
   content,
 }: {
-  content?: string;
+  content?: any;
 }) {
 
   if (!content) {
     return null;
+    
+  }
+  if (
+    typeof content === "object" &&
+    content?.type === "api_design"
+  ) {
+    return (
+      <div className="space-y-3">
+        <h3 className="font-semibold text-base">
+          {content.title}
+        </h3>
+  
+        <table className="w-full border rounded-lg overflow-hidden">
+          <thead>
+            <tr className="border-b">
+              <th className="p-2 text-left">Method</th>
+              <th className="p-2 text-left">Path</th>
+              <th className="p-2 text-left">Name</th>
+            </tr>
+          </thead>
+  
+          <tbody>
+            {content.apis?.map(
+              (api: any, index: number) => (
+                <tr
+                  key={index}
+                  className="border-b"
+                >
+                  <td className="p-2">
+                    {api.method}
+                  </td>
+  
+                  <td className="p-2 font-mono">
+                    {api.path}
+                  </td>
+  
+                  <td className="p-2">
+                    {api.name}
+                  </td>
+                </tr>
+              )
+            )}
+          </tbody>
+        </table>
+      </div>
+    );
   }
   const blocks = content.split(/```/);
   return (
     <div className="space-y-2">
-      {blocks.map((block, i) => {
+      {blocks.map((block: string, i: number) => {
         if (i % 2 === 1) {
           const firstNewline = block.indexOf("\n");
           const code = firstNewline >= 0 ? block.slice(firstNewline + 1) : block;
