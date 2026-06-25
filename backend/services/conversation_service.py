@@ -3,11 +3,14 @@ from sqlalchemy.orm import Session
 from models.message import Message
 from models.chat import Chat
 
+import json
+
 from services.context_service import get_chat_context
 from services.chat_service import get_response
-from services.title_service import generate_chat_title
 from services.intent_service import detect_intent
 from services.api_generation_service import generate_api_artifact
+from services.ui_generation_service import generate_ui_artifact
+from services.artifact_service import save_artifact
 
 
 def handle_conversation(
@@ -27,22 +30,23 @@ def handle_conversation(
     db.add(user_message)
     db.commit()
 
-    # Generate title for new chat
+    # Load Chat
     chat = (
         db.query(Chat)
         .filter(Chat.id == chat_id)
         .first()
     )
 
-    if chat and chat.title == "New Chat":
-
-        generated_title = generate_chat_title(
-            message
-        )
-
-        chat.title = generated_title
-
-        db.commit()
+    # TITLE GENERATION TEMPORARILY DISABLED
+    # if chat and chat.title == "New Chat":
+    #
+    #     generated_title = generate_chat_title(
+    #         message
+    #     )
+    #
+    #     chat.title = generated_title
+    #
+    #     db.commit()
 
     # Load Context
     context = get_chat_context(
@@ -55,9 +59,37 @@ def handle_conversation(
 
     if intent == "api_generation":
 
-        response = generate_api_artifact(
-            message
+        project = generate_api_artifact(
+            message,
+            model
         )
+
+        save_artifact(
+            db=db,
+            chat_id=chat_id,
+            artifact_type="api_design",
+            title="Generated API Design",
+            content=response
+        )
+
+    elif intent == "ui_generation":
+
+        project = generate_ui_artifact(
+        message,
+        model
+    )
+
+        save_artifact(
+        db=db,
+        chat_id=chat_id,
+        artifact_type="ui_design",
+        title=message,
+        content=project
+    )
+        response = (
+    "✅ UI generated successfully.\n\n"
+    "Open the artifact from the sidebar to preview, copy, or export the project."
+)
 
     else:
 
@@ -71,7 +103,7 @@ def handle_conversation(
     assistant_message = Message(
         chat_id=chat_id,
         role="assistant",
-        content=str(response)
+        content=json.dumps(response)
     )
 
     db.add(assistant_message)

@@ -20,6 +20,8 @@ import {
   PencilLine,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import ArtifactCard from "@/components/artifacts/ArtifactCard";
+import ArtifactPreview from "@/components/artifacts/ArtifactPreview";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -33,12 +35,13 @@ import {
   updateChat,
   deleteChat,
 } from "@/services/chatApi";
-
+import { getArtifacts } from "@/services/artifactApi";
 import {
   createMessage,
   getMessages,
 } from "@/services/messageApi";
-
+import { FormattedContent } from "@/components/chat/FormattedContent";
+import ChatSidebar from "@/components/chat/ChatSidebar";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -132,7 +135,6 @@ const MOCK_REPLIES = [
   "Short version: it's a pattern that combines a retriever (which fetches relevant context) with a generator (an LLM) so the model can answer with grounded, up-to-date information instead of relying solely on what it memorized during training.",
   "Happy to help — could you share a bit more about your use case? With a few specifics I can tailor the answer.",
 ];
-
 function uid() {
   return Math.random().toString(36).slice(2, 10);
 }
@@ -154,6 +156,13 @@ function ChatApp() {
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [chats, setChats] = useState<Chat[]>([]);
+  const [artifacts, setArtifacts] =
+  useState<any[]>([]);
+
+const [
+  selectedArtifact,
+  setSelectedArtifact
+] = useState<any>(null);
   const [activeId, setActiveId] =useState<number | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -219,6 +228,7 @@ function ChatApp() {
       ]);
   
       setActiveId(chat.id);
+      setArtifacts([]);  
   
       setMobileOpen(false);
   
@@ -308,13 +318,9 @@ function ChatApp() {
     updateActive((c) => ({
       ...c,
       messages: [...c.messages, userMsg],
-      title: c.messages.length === 0 ? content.slice(0, 40) : c.title,
       model,
     }));
-    await updateChat(
-      activeId,
-      content.slice(0, 40)
-    );
+  
     setInput("");
     setIsTyping(true);
 
@@ -395,128 +401,27 @@ function ChatApp() {
         />
       )}
 
-      {/* Sidebar */}
-      <aside
-        className={cn(
-          "fixed inset-y-0 left-0 z-50 flex flex-col border-r border-border bg-sidebar text-sidebar-foreground transition-all duration-300 md:relative",
-          sidebarOpen ? "w-72" : "w-0 md:w-16",
-          mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0",
-        )}
-      >
-        <div className="flex h-14 items-center justify-between gap-2 border-b border-sidebar-border px-3">
-          <div className={cn("flex items-center gap-2 overflow-hidden", !sidebarOpen && "md:hidden")}>
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 text-white shadow-md">
-              <Sparkles className="h-4 w-4" />
-            </div>
-            <span className="truncate font-semibold tracking-tight">QicForge</span>
-          </div>
-          <button
-            onClick={() => {
-              setSidebarOpen((s) => !s);
-              setMobileOpen(false);
-            }}
-            className="rounded-md p-1.5 text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
-            aria-label="Toggle sidebar"
-          >
-            {sidebarOpen ? <PanelLeftClose className="h-4 w-4" /> : <PanelLeft className="h-4 w-4" />}
-          </button>
-        </div>
-
-        <div className="p-3">
-          <button
-            onClick={newChat}
-            className={cn(
-              "group flex w-full items-center gap-2 rounded-lg border border-sidebar-border bg-sidebar-accent/50 px-3 py-2.5 text-sm font-medium transition-all hover:bg-sidebar-accent hover:shadow-sm",
-              !sidebarOpen && "md:justify-center md:px-2",
-            )}
-          >
-            <Plus className="h-4 w-4 shrink-0" />
-            {sidebarOpen && <span>New chat</span>}
-          </button>
-        </div>
-
-        <div className="flex-1 overflow-y-auto px-2 pb-2">
-          {sidebarOpen && (
-            <p className="px-2 py-1.5 text-xs font-medium uppercase tracking-wider text-sidebar-foreground/50">
-              Recent
-            </p>
-          )}
-          <div className="flex flex-col gap-0.5">
-            {chats.map((c) => (
-              <button
-                key={c.id}
-                onClick={async () => {
-                  setActiveId(c.id);
-                  setModel(c.model);
-                  setMobileOpen(false);
-                
-                  try {
-                    const messages = await getMessages(c.id);
-                
-                    setChats((prev) =>
-                      prev.map((chat) =>
-                        chat.id === c.id
-                          ? {
-                              ...chat,
-                              messages: messages.map((m: any) => ({
-                                id: m.id,
-                                role: m.role,
-                                content: m.content,
-                              })),
-                            }
-                          : chat
-                      )
-                    );
-                  } catch (error) {
-                    console.error(error);
-                  }
-                }}
-                className={cn(
-                  "group flex items-center gap-2 truncate rounded-lg px-3 py-2 text-left text-sm transition-colors",
-                  c.id === activeId
-                    ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                    : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60",
-                  !sidebarOpen && "md:justify-center md:px-2",
-                )}
-                title={c.title}
-              >
-                <MessageSquare className="h-4 w-4 shrink-0 opacity-70" />
-                {sidebarOpen && (
-  <div className="flex items-center gap-2 w-full">
-
-    <span className="truncate flex-1">
-      {c.title}
-    </span>
-
-    <button
-  onClick={(e) => {
-    e.stopPropagation();
-    renameChat(c.id, c.title);
-  }}
-  className="text-muted-foreground hover:text-foreground"
->
-<PencilLine className="h-4 w-4" />
-</button>
-
-<button
-  onClick={(e) => {
-    e.stopPropagation();
-    removeChat(c.id);
-  }}
-  className="text-muted-foreground hover:text-red-500"
->
-  <Trash2 className="h-4 w-4" />
-</button>
-
-  </div>
-)}
-              </button>
-            ))}
-          </div>
-        </div>
-
-      </aside>
-
+<ChatSidebar
+  chats={chats}
+  activeId={activeId}
+  sidebarOpen={sidebarOpen}
+  mobileOpen={mobileOpen}
+  setActiveId={setActiveId}
+  setModel={setModel}
+  setMobileOpen={setMobileOpen}
+  setSidebarOpen={setSidebarOpen}
+  setChats={setChats}
+  newChat={newChat}
+  renameChat={renameChat}
+  removeChat={removeChat}
+  getMessages={getMessages}
+  artifacts={artifacts}
+  setArtifacts={setArtifacts}
+  getArtifacts={getArtifacts}
+  selectedArtifact={selectedArtifact}
+  
+  setSelectedArtifact={setSelectedArtifact}
+/>
       {/* Main area */}
       <main className="flex min-w-0 flex-1 flex-col">
         {/* Header */}
@@ -596,13 +501,52 @@ function ChatApp() {
 
         {/* Messages */}
         <div ref={scrollRef} className="flex-1 overflow-y-auto">
-          {activeChat && activeChat.messages.length === 0 ? (
+
+  {selectedArtifact && (
+    <div className="mx-auto mt-4 max-w-6xl px-4">
+
+      <h2 className="mb-3 text-lg font-semibold">
+        {selectedArtifact.title}
+      </h2>
+
+      <ArtifactPreview
+        code={selectedArtifact.content.code}
+      />
+
+    </div>
+  )}
+
+        {activeChat && activeChat.messages.length === 0 ? (
             <WelcomeScreen model={activeModel} onPick={(p) => send(p)} />
           ) : (
             <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8 md:px-6">
-              {activeChat?.messages.map((m) => (
-                <MessageBubble key={m.id} message={m} />
-              ))}
+              {activeChat?.messages.map((m, index) => (
+  <div key={m.id}>
+
+    <MessageBubble
+      message={m}
+    />
+
+    {m.role === "assistant" &&
+      index === activeChat.messages.length - 1 &&
+      artifacts.length > 0 && (
+
+        <ArtifactCard
+          artifact={artifacts[artifacts.length - 1]}
+
+          onPreview={() => {}}
+
+          onCode={() => {}}
+
+          onCopy={() => {}}
+
+          onExport={() => {}}
+        />
+
+    )}
+
+  </div>
+))}
               {isTyping && <TypingIndicator model={activeModel} />}
             </div>
           )}
@@ -773,100 +717,6 @@ function MessageBubble({ message }: { message: Message }) {
       </div>
     </div>
   );
-}
-
-function FormattedContent({
-  content,
-}: {
-  content?: any;
-}) {
-
-  if (!content) {
-    return null;
-    
-  }
-  if (
-    typeof content === "object" &&
-    content?.type === "api_design"
-  ) {
-    return (
-      <div className="space-y-3">
-        <h3 className="font-semibold text-base">
-          {content.title}
-        </h3>
-  
-        <table className="w-full border rounded-lg overflow-hidden">
-          <thead>
-            <tr className="border-b">
-              <th className="p-2 text-left">Method</th>
-              <th className="p-2 text-left">Path</th>
-              <th className="p-2 text-left">Name</th>
-            </tr>
-          </thead>
-  
-          <tbody>
-            {content.apis?.map(
-              (api: any, index: number) => (
-                <tr
-                  key={index}
-                  className="border-b"
-                >
-                  <td className="p-2">
-                    {api.method}
-                  </td>
-  
-                  <td className="p-2 font-mono">
-                    {api.path}
-                  </td>
-  
-                  <td className="p-2">
-                    {api.name}
-                  </td>
-                </tr>
-              )
-            )}
-          </tbody>
-        </table>
-      </div>
-    );
-  }
-  const blocks = content.split(/```/);
-  return (
-    <div className="space-y-2">
-      {blocks.map((block: string, i: number) => {
-        if (i % 2 === 1) {
-          const firstNewline = block.indexOf("\n");
-          const code = firstNewline >= 0 ? block.slice(firstNewline + 1) : block;
-          return (
-            <pre
-              key={i}
-              className="overflow-x-auto rounded-lg bg-muted/70 p-3 font-mono text-xs leading-relaxed text-foreground"
-            >
-              <code>{code.trimEnd()}</code>
-            </pre>
-          );
-        }
-        return (
-          <div key={i} className="space-y-2 whitespace-pre-wrap break-words">
-            {block.split(/\n{2,}/).map((para, j) => (
-              <p key={j} dangerouslySetInnerHTML={{ __html: inlineFormat(para) }} />
-            ))}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-function inlineFormat(text: string) {
-  const escape = (s: string) =>
-    s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  let out = escape(text);
-  out = out.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-  out = out.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
-  out = out.replace(/_(.+?)_/g, "<em>$1</em>");
-  out = out.replace(/`([^`]+)`/g, '<code class="rounded bg-muted px-1 py-0.5 text-xs">$1</code>');
-  return out;
 }
 
 function TypingIndicator({ model }: { model: ModelMeta }) {

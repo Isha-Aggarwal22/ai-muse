@@ -10,7 +10,11 @@ client = genai.Client(
     api_key=os.getenv("GEMINI_API_KEY")
 )
 
-def get_gemini_response(message: str , context: list):
+def get_gemini_response(
+    message: str,
+    context: list = None,
+    system_prompt: str = None
+):
 
     conversation_history = ""   
     for item in context:
@@ -19,13 +23,20 @@ def get_gemini_response(message: str , context: list):
         f"{item['role']}: "
         f"{item['content']}\n"
     )
+    active_system_prompt = (
+    system_prompt
+    if system_prompt
+    else AI_MUSE_SYSTEM_PROMPT
+)
+
     final_prompt = f"""
-{AI_MUSE_SYSTEM_PROMPT}
+{active_system_prompt}
+
 Conversation History:
 
 {conversation_history}
 
-Current User Query: 
+Current User Query:
 {message}
 """
 

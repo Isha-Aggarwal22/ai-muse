@@ -1,10 +1,11 @@
 import json
 
-from services.gemini_service import client
+from services.chat_service import get_response
 
 
 def generate_api_artifact(
-    project_description: str
+    project_description: str,
+    model: str
 ):
 
     prompt = f"""
@@ -30,18 +31,21 @@ Format:
 }}
 """
 
-    response = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=prompt
+    response = get_response(
+        prompt,
+        model,
+        []
     )
-    print("========== GEMINI RESPONSE ==========")
-    print(response.text)
-    print("====================================")
+
+    print("========== MODEL RESPONSE ==========")
+    print(response)
+    print("===================================")
+
     cleaned_response = (
-        response.text
-    .replace("```json", "")
-    .replace("```", "")
-    .strip()
+        response
+        .replace("```json", "")
+        .replace("```", "")
+        .strip()
     )
 
     return json.loads(cleaned_response)

@@ -32,7 +32,7 @@ def create_artifact(
     db.commit()
     db.refresh(new_artifact)
 
-    return new_artifacts
+    return new_artifact
 
 @router.get(
     "/chat/{chat_id}",
