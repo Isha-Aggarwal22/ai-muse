@@ -22,6 +22,7 @@ import {
 import { Button } from "@/components/ui/button";
 import ArtifactCard from "@/components/artifacts/ArtifactCard";
 import ArtifactPreview from "@/components/artifacts/ArtifactPreview";
+import PreviewDialog from "@/components/preview/PreviewDialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -166,7 +167,12 @@ const [
   const [activeId, setActiveId] =useState<number | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-
+  const [previewOpen, setPreviewOpen] =
+useState(false);
+const [
+  selectedPreviewArtifact,
+  setSelectedPreviewArtifact
+  ] = useState<any>(null);
   useEffect(() => {
     if (!activeId && chats[0]) setActiveId(chats[0].id);
   }, [activeId, chats]);
@@ -534,7 +540,15 @@ const [
         <ArtifactCard
           artifact={artifacts[artifacts.length - 1]}
 
-          onPreview={() => {}}
+          onPreview={() => {
+
+            setSelectedPreviewArtifact(
+                artifacts[artifacts.length - 1]
+            );
+        
+            setPreviewOpen(true);
+        
+        }}
 
           onCode={() => {}}
 
@@ -609,6 +623,11 @@ const [
           </div>
         </div>
       </main>
+      <PreviewDialog
+        open={previewOpen}
+        onOpenChange={setPreviewOpen}
+        artifact={selectedPreviewArtifact}
+/>
     </div>
   );
 }

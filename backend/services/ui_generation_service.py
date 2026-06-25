@@ -6,15 +6,27 @@ You are a senior frontend engineer.
 
 Generate ONLY the App.tsx component.
 
-Requirements
+Requirements:
 
-- React + TypeScript
+- React
+- TypeScript
 - Tailwind CSS
-- export default App
-- No explanations
-- No markdown
-- No ```tsx
-- Return only valid TSX"""
+
+Rules:
+
+- Do NOT use external libraries.
+- Do NOT use framer-motion.
+- Do NOT use shadcn/ui.
+- Do NOT use Radix UI.
+- Do NOT use react-icons.
+- Do NOT import anything except React.
+
+- Export default App.
+- No explanations.
+- No markdown.
+- No ```tsx.
+- Return only valid TSX.
+"""
 
 
 def generate_ui_artifact(
