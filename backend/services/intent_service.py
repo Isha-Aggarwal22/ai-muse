@@ -6,23 +6,43 @@ def detect_intent(message: str):
         "generate api",
         "apis",
         "endpoint",
-        "rest api"
+        "rest api",
     ]
 
-    ui_keywords = [
-        "ui",
-        "homepage",
+    html_keywords = [
         "landing page",
-        "dashboard",
+        "homepage",
+        "portfolio",
+        "marketing website",
         "website",
-        "screen"
+        "restaurant website",
+        "company website",
+        "startup website",
+        "event website",
+        "personal website",
+    ]
+
+    react_keywords = [
+        "react",
+        "dashboard",
+        "component",
+        "admin panel",
+        "ui",
+        "screen",
+        "next.js",
+        "typescript",
+        "tailwind",
     ]
 
     for keyword in api_keywords:
         if keyword in message:
             return "api_generation"
 
-    for keyword in ui_keywords:
+    for keyword in html_keywords:
+        if keyword in message:
+            return "html_generation"
+
+    for keyword in react_keywords:
         if keyword in message:
             return "ui_generation"
 

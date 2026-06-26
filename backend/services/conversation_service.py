@@ -10,6 +10,7 @@ from services.chat_service import get_response
 from services.intent_service import detect_intent
 from services.api_generation_service import generate_api_artifact
 from services.ui_generation_service import generate_ui_artifact
+from services.html_generation_service import generate_html_artifact
 from services.artifact_service import save_artifact
 
 
@@ -17,14 +18,14 @@ def handle_conversation(
     chat_id: int,
     message: str,
     model: str,
-    db: Session
+    db: Session,
 ):
 
     # Save User Message
     user_message = Message(
         chat_id=chat_id,
         role="user",
-        content=message
+        content=message,
     )
 
     db.add(user_message)
@@ -37,21 +38,10 @@ def handle_conversation(
         .first()
     )
 
-    # TITLE GENERATION TEMPORARILY DISABLED
-    # if chat and chat.title == "New Chat":
-    #
-    #     generated_title = generate_chat_title(
-    #         message
-    #     )
-    #
-    #     chat.title = generated_title
-    #
-    #     db.commit()
-
     # Load Context
     context = get_chat_context(
         db,
-        chat_id
+        chat_id,
     )
 
     # Detect Intent
@@ -61,7 +51,7 @@ def handle_conversation(
 
         project = generate_api_artifact(
             message,
-            model
+            model,
         )
 
         save_artifact(
@@ -69,41 +59,67 @@ def handle_conversation(
             chat_id=chat_id,
             artifact_type="api_design",
             title="Generated API Design",
-            content=response
+            content=project,
+        )
+
+        response = (
+            "✅ API generated successfully.\n\n"
+            "Open the artifact from the sidebar."
         )
 
     elif intent == "ui_generation":
 
         project = generate_ui_artifact(
-        message,
-        model
-    )
+            message,
+            model,
+        )
 
         save_artifact(
-        db=db,
-        chat_id=chat_id,
-        artifact_type="ui_design",
-        title=message,
-        content=project
-    )
+            db=db,
+            chat_id=chat_id,
+            artifact_type="ui_design",
+            title=message,
+            content=project,
+        )
+
         response = (
-    "✅ UI generated successfully.\n\n"
-    "Open the artifact from the sidebar to preview, copy, or export the project."
-)
+            "✅ React UI generated successfully.\n\n"
+            "Open the artifact from the sidebar to preview."
+        )
+
+    elif intent == "html_generation":
+
+        project = generate_html_artifact(
+            message,
+            model,
+        )
+
+        save_artifact(
+            db=db,
+            chat_id=chat_id,
+            artifact_type="html_design",
+            title=message,
+            content=project,
+        )
+
+        response = (
+            "✅ HTML website generated successfully.\n\n"
+            "Open the artifact from the sidebar to preview."
+        )
 
     else:
 
         response = get_response(
             message,
             model,
-            context
+            context,
         )
 
     # Save Assistant Response
     assistant_message = Message(
         chat_id=chat_id,
         role="assistant",
-        content=json.dumps(response)
+        content=json.dumps(response),
     )
 
     db.add(assistant_message)

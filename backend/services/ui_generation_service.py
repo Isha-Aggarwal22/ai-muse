@@ -63,6 +63,8 @@ User Request:
     )
 
     return {
-        "framework": "react",
-        "app": response,
-    }
+    "framework": "react",
+    "files": {
+        "src/App.tsx": response,
+    },
+}

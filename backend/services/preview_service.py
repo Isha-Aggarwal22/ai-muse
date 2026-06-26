@@ -1,10 +1,12 @@
 from services.project_builder import build_project
 from services.process_manager import start_vite
+from services.html_server import start_html_server
 from services.port_service import get_free_port
 
 import time
 
 running_projects = {}
+
 
 def start_preview(project: dict):
 
@@ -12,12 +14,28 @@ def start_preview(project: dict):
 
     port = get_free_port()
 
-    process = start_vite(
-        result["project_path"],
-        port,
-    )
+    framework = project.get("framework")
 
-    time.sleep(2)
+    if framework == "react":
+
+        process = start_vite(
+            result["project_path"],
+            port,
+        )
+
+        time.sleep(2)
+
+    elif framework == "html":
+
+        process = start_html_server(
+            result["project_path"],
+            port,
+        )
+
+        time.sleep(1)
+
+    else:
+        raise Exception("Unsupported framework")
 
     running_projects[result["project_id"]] = process
 
