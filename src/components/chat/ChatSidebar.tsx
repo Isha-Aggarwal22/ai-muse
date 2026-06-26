@@ -101,7 +101,7 @@ type ChatSidebarProps = {
         )}
         <div className="flex flex-col gap-0.5">
           {chats.map((c) => (
-            <button
+            <div
               key={c.id}
               onClick={async () => {
                 setActiveId(c.id);
@@ -110,8 +110,6 @@ type ChatSidebarProps = {
               
                 try {
                     const messages = await getMessages(c.id);
-                    const artifacts = await getArtifacts(c.id);
-                    setArtifacts(artifacts);
 
                     const artifactData =
                       await getArtifacts(c.id);
@@ -180,7 +178,7 @@ className="text-muted-foreground hover:text-red-500"
 
 </div>
 )}
-            </button>
+            </div>
           ))}
         </div>
       </div>

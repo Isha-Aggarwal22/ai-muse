@@ -194,6 +194,10 @@ const [
     loadChats();
   }, []);
   
+  useEffect(() => {
+    console.log("previewOpen =", previewOpen);
+  }, [previewOpen]);
+  
   const loadChats = async () => {
     try {
       const data = await getChats();
@@ -542,12 +546,13 @@ const [
 
           onPreview={() => {
 
+            console.log("Opening preview");
             setSelectedPreviewArtifact(
                 artifacts[artifacts.length - 1]
             );
         
             setPreviewOpen(true);
-        
+            console.log("previewOpen should now be true");
         }}
 
           onCode={() => {}}
