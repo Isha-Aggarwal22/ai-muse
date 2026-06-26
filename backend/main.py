@@ -11,6 +11,7 @@ from services.conversation_service import (
 from routers.artifact_router import (
     router as artifact_router
 )
+from routers.preview_router import router as preview_router
 
 app = FastAPI()
 app.add_middleware(
@@ -24,6 +25,7 @@ app.add_middleware(
 
 app.include_router(chat_router)
 app.include_router(artifact_router)
+app.include_router(preview_router)
 
 class ChatRequest(BaseModel):
     chat_id: int

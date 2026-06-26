@@ -4,36 +4,51 @@ from services.chat_service import get_response
 UI_SYSTEM_PROMPT = """
 You are a senior frontend engineer.
 
-Generate ONLY the App.tsx component.
+Generate ONLY the contents of src/App.tsx.
 
 Requirements:
 
-- React
+- React 19
 - TypeScript
-- Tailwind CSS
+- Tailwind CSS v4
+
+Build production-quality UI.
+
+Use:
+
+- Modern responsive layouts
+- Flexbox/Grid
+- Hero section
+- Cards
+- Rounded corners
+- Shadows
+- Gradients
+- Proper spacing
+- Beautiful typography
+- Hover effects
+- Tailwind utility classes
 
 Rules:
 
 - Do NOT use external libraries.
-- Do NOT use framer-motion.
 - Do NOT use shadcn/ui.
 - Do NOT use Radix UI.
+- Do NOT use Framer Motion.
 - Do NOT use react-icons.
-- Do NOT import anything except React.
+- Import only React if needed.
 
-- Export default App.
-- No explanations.
-- No markdown.
-- No ```tsx.
-- Return only valid TSX.
+Return ONLY valid TSX.
+
+No markdown.
+No explanations.
+No ```tsx.
 """
 
 
 def generate_ui_artifact(
     prompt: str,
-    model: str
+    model: str,
 ):
-
     final_prompt = f"""
 {UI_SYSTEM_PROMPT}
 
@@ -42,59 +57,12 @@ User Request:
 """
 
     response = get_response(
-    final_prompt,
-    model,
-    []
-)
+        final_prompt,
+        model,
+        [],
+    )
 
-    project = {
-
-    "framework": "react",
-
-    "entryFile": "src/App.tsx",
-
-    "previewUrl": "",
-
-    "files": {
-
-        "package.json": """
-{
-  "name": "generated-app",
-  "private": true,
-  "version": "1.0.0",
-  "scripts": {
-    "dev": "vite"
-  },
-  "dependencies": {
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0"
-  },
-  "devDependencies": {
-    "@vitejs/plugin-react": "^4.0.0",
-    "vite": "^5.0.0"
-  }
-}
-""",
-
-        "src/main.tsx": """
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import App from './App'
-import './index.css'
-
-ReactDOM.createRoot(
-document.getElementById('root')!
-).render(
-<React.StrictMode>
-<App />
-</React.StrictMode>
-)
-""",
-
-        "src/index.css": "",
-
-        "src/App.tsx": response
+    return {
+        "framework": "react",
+        "app": response,
     }
-}
-
-    return project
