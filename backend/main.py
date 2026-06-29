@@ -44,13 +44,11 @@ def chat(
     db: Session = Depends(get_db)
 ):
 
-    response = handle_conversation(
-        chat_id=request.chat_id,
-        message=request.message,
-        model=request.model,
-        db=db
-    )
+    data = handle_conversation(
+    chat_id=request.chat_id,
+    message=request.message,
+    model=request.model,
+    db=db,
+)
 
-    return {
-        "response": response
-    }
+    return data

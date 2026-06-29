@@ -1,35 +1,43 @@
-import { Sandpack } from "@codesandbox/sandpack-react";
-
 type Props = {
-  code: string;
+  artifact: any;
 };
 
 export default function ArtifactPreview({
-  code,
+  artifact,
 }: Props) {
 
-  const cleanCode = code
-  .replace(/```tsx/g, "")
-  .replace(/```jsx/g, "")
-  .replace(/```typescript/g, "")
-  .replace(/```ts/g, "")
-  .replace(/```javascript/g, "")
-  .replace(/```js/g, "")
-  .replace(/```/g, "")
-  .trim();
-console.log("CLEAN CODE:");
-console.log(cleanCode);
+  if (!artifact) return null;
+
   return (
-    <Sandpack
-  template="react-ts"
-  files={{
-    "/App.tsx": cleanCode,
-  }}
-  options={{
-    showNavigator: false,
-    showTabs: false,
-    showLineNumbers: true,
-  }}
-/>
+    <div className="flex h-full items-center justify-center">
+
+      <div className="rounded-xl border bg-card p-8 text-center max-w-lg">
+
+        <h2 className="text-xl font-semibold mb-2">
+          {artifact.title}
+        </h2>
+
+        <p className="text-muted-foreground mb-6">
+          Live Preview Engine is coming next.
+        </p>
+
+        <div className="rounded-lg bg-muted p-4 text-sm text-left">
+
+          <p>
+            <strong>Type:</strong> {artifact.type}
+          </p>
+
+          <p>
+            <strong>Files:</strong>{" "}
+            {Object.keys(
+              artifact.content?.files ?? {}
+            ).length}
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
   );
 }

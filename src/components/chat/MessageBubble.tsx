@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Check, Copy, Sparkles, User } from "lucide-react";
-
+import ArtifactCard from "@/components/artifacts/ArtifactCard";
 import { cn } from "@/lib/utils";
 import { FormattedContent } from "@/components/chat/FormattedContent";
 

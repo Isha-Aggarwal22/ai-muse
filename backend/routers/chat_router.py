@@ -5,6 +5,7 @@ from database.dependencies import get_db
 from models.chat import Chat
 from schemas.chat_schema import ChatCreate, ChatResponse
 from models.message import Message
+from models.artifact import Artifact
 from schemas.chat_schema import (
     ChatCreate,
     ChatResponse,
@@ -25,7 +26,11 @@ def get_chats(
     db: Session = Depends(get_db)
 ):
 
-    return db.query(Chat).all()
+    return (
+    db.query(Chat)
+    .order_by(Chat.updated_at.desc())
+    .all()
+)
 
 @router.post("/", response_model=ChatResponse)
 def create_chat(
@@ -74,11 +79,34 @@ def get_messages(
     db: Session = Depends(get_db)
 ):
 
-    return (
+    messages = (
         db.query(Message)
         .filter(Message.chat_id == chat_id)
+        .order_by(Message.id.asc())
         .all()
     )
+
+    result = []
+
+    for message in messages:
+
+        artifact = (
+            db.query(Artifact)
+            .filter(Artifact.message_id == message.id)
+            .first()
+        )
+
+        result.append(
+            {
+                "id": message.id,
+                "chat_id": message.chat_id,
+                "role": message.role,
+                "content": message.content,
+                "artifact": artifact,
+            }
+        )
+
+    return result
 
 @router.put("/{chat_id}")
 def update_chat(

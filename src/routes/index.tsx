@@ -15,6 +15,8 @@ import { getMessages} from "@/api/chat/messageApi";
 import { useSendMessage } from "@/hooks/useSendMessage";
 import ChatSidebar from "@/components/chat/ChatSidebar";
 import ChatInput from "@/components/chat/ChatInput";
+import CodeDialog from "@/components/artifacts/CodeDialog";
+import { useCodeDialog } from "@/hooks/useCodeDialog";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -99,6 +101,16 @@ function ChatApp() {
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const {
+    artifacts,
+    setArtifacts,
+    selectedArtifact,
+    setSelectedArtifact,
+    previewOpen,
+    setPreviewOpen,
+    selectedPreviewArtifact,
+    setSelectedPreviewArtifact,
+  } = useArtifacts();
+  const {
     chats,
     setChats,
     activeChat,
@@ -109,35 +121,32 @@ function ChatApp() {
     removeChat,
     clearChat,
     updateActive,
+    updateChatTitle,
 }=useChat(model);
 const {
-
   send,
-  
-  }=useSendMessage({
+} = useSendMessage({
   activeId,
   model,
   updateActive,
+  updateChatTitle,
   setInput,
   setIsTyping,
-  });
+});
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const{
+    codeOpen,
+    setCodeOpen,
+    selectedCodeArtifact,
+    setSelectedCodeArtifact,
+    }=useCodeDialog();
 
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
   }, [dark]);
-  const {
-    artifacts,
-    setArtifacts,
-    selectedArtifact,
-    setSelectedArtifact,
-    previewOpen,
-    setPreviewOpen,
-    selectedPreviewArtifact,
-    setSelectedPreviewArtifact,
-  } = useArtifacts();
+
 
   useEffect(() => {
     scrollRef.current?.scrollTo({
@@ -171,6 +180,51 @@ const {
   }, [model]);
 
   const activeModel = MODELS[model];
+  useEffect(() => {
+
+    if (!activeId) return;
+    const chatId = activeId;
+
+    async function loadConversation() {
+  
+      try {
+  
+        const messages = await getMessages(chatId);
+  
+        const artifacts = messages
+          .filter((m: any) => m.artifact)
+          .map((m: any) => m.artifact);
+  
+        setArtifacts(artifacts);
+  
+        setChats(prev =>
+          prev.map(chat =>
+            chat.id === chatId
+              ? {
+                  ...chat,
+                  messages: messages.map((m: any) => ({
+                    id: m.id,
+                    role: m.role,
+                    content: m.content,
+                    artifact: m.artifact,
+                    timestamp: Date.now(),
+                  })),
+                }
+              : chat
+          )
+        );
+  
+      } catch (err) {
+  
+        console.error(err);
+  
+      }
+  
+    }
+  
+    loadConversation();
+  
+  }, [activeId]);
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-background text-foreground">
@@ -191,17 +245,10 @@ const {
   setModel={setModel}
   setMobileOpen={setMobileOpen}
   setSidebarOpen={setSidebarOpen}
-  setChats={setChats}
   newChat={newChat}
   renameChat={renameChat}
-  removeChat={removeChat}
-  getMessages={getMessages}
   artifacts={artifacts}
-  setArtifacts={setArtifacts}
-  getArtifacts={getArtifacts}
-  selectedArtifact={selectedArtifact}
-  
-  setSelectedArtifact={setSelectedArtifact}
+  removeChat={removeChat}
 />
       {/* Main area */}
       <main className="flex min-w-0 flex-1 flex-col">
@@ -220,19 +267,6 @@ const {
         {/* Messages */}
         <div ref={scrollRef} className="flex-1 overflow-y-auto">
 
-  {selectedArtifact && (
-    <div className="mx-auto mt-4 max-w-6xl px-4">
-
-      <h2 className="mb-3 text-lg font-semibold">
-        {selectedArtifact.title}
-      </h2>
-
-      <ArtifactPreview
-        code={selectedArtifact.content.code}
-      />
-
-    </div>
-  )}
 
         {activeChat && activeChat.messages.length === 0 ? (
           <WelcomeScreen
@@ -241,8 +275,11 @@ const {
     onPick={send}
 />          ) : (
             <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8 md:px-6">
-              {activeChat?.messages.map((m, index) => (
-  <div key={m.id}>
+              {activeChat?.messages.map((m) => (
+  <div
+    key={m.id}
+    id={`message-${m.id}`}
+  >
 
 <MessageBubble
     message={m}
@@ -251,21 +288,28 @@ const {
 />
 
     {m.role === "assistant" &&
-      index === activeChat.messages.length - 1 &&
-      artifacts.length > 0 && (
+m.artifact && (
 
         <ArtifactCard
-          artifact={artifacts[artifacts.length - 1]}
+        artifact={m.artifact}
 
           onPreview={() => {
             setSelectedPreviewArtifact(
-                artifacts[artifacts.length - 1]
-            );
+              m.artifact
+          );
         
             setPreviewOpen(true);
         }}
 
-          onCode={() => {}}
+        onCode={() => {
+
+          setSelectedCodeArtifact(
+            m.artifact
+          );
+        
+          setCodeOpen(true);
+        
+        }}
 
           onCopy={() => {}}
 
@@ -292,9 +336,15 @@ const {
 />    
       </main>
       <PreviewDialog
-        open={previewOpen}
-        onOpenChange={setPreviewOpen}
-        artifact={selectedPreviewArtifact}
+  open={previewOpen}
+  onOpenChange={setPreviewOpen}
+  artifact={selectedPreviewArtifact}
+/>
+
+<CodeDialog
+  open={codeOpen}
+  onOpenChange={setCodeOpen}
+  artifact={selectedCodeArtifact}
 />
     </div>
   );

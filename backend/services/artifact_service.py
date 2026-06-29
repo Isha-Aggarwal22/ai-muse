@@ -6,16 +6,18 @@ from models.artifact import Artifact
 def save_artifact(
     db: Session,
     chat_id: int,
+    message_id: int,
     artifact_type: str,
     title: str,
-    content: dict
+    content: dict,
 ):
 
     artifact = Artifact(
         chat_id=chat_id,
+        message_id=message_id,
         type=artifact_type,
         title=title,
-        content=content
+        content=content,
     )
 
     db.add(artifact)

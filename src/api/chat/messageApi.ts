@@ -1,34 +1,33 @@
 const API_URL = "http://localhost:8000";
 
-export async function createMessage(
-  chatId: number,
-  role: string,
-  content: string
-) {
-  const response = await fetch(
-    `${API_URL}/chats/messages`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        chat_id: chatId,
-        role,
-        content,
-      }),
-    }
-  );
+async function request(path: string, options?: RequestInit) {
+  const response = await fetch(`${API_URL}${path}`, options);
+
+  if (!response.ok) {
+    throw new Error(`Request failed: ${response.status}`);
+  }
 
   return response.json();
 }
 
-export async function getMessages(
-  chatId: number
+export function createMessage(
+  chatId: number,
+  role: string,
+  content: string
 ) {
-  const response = await fetch(
-    `${API_URL}/chats/${chatId}/messages`
-  );
+  return request("/chats/messages", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      chat_id: chatId,
+      role,
+      content,
+    }),
+  });
+}
 
-  return response.json();
+export function getMessages(chatId: number) {
+  return request(`/chats/${chatId}/messages`);
 }

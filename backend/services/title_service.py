@@ -1,31 +1,23 @@
-from google import genai
-import os
-
-client = genai.Client(
-    api_key=os.getenv("GEMINI_API_KEY")
-)
+from services.chat_service import get_response
 
 
 def generate_chat_title(
-    first_message: str
-):
-
+    message: str,
+    model: str,
+) -> str:
     prompt = f"""
-Generate a concise chat title.
+Generate a short chat title (maximum 5 words).
 
-Rules:
-- Maximum 5 words
-- No quotes
-- Professional
-- Return only title
+Only return the title.
 
 User Message:
-{first_message}
+{message}
 """
 
-    response = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=prompt
+    title = get_response(
+        prompt,
+        model,
+        [],
     )
 
-    return response.text.strip()
+    return title.strip().replace('"', "")

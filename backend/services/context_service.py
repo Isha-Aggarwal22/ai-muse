@@ -17,15 +17,10 @@ def get_chat_context(
         .all()
     )
 
-    context = []
-
-    for message in messages:
-
-        context.append(
-            {
-                "role": message.role,
-                "content": message.content
-            }
-        )
-
-    return context
+    return [
+    {
+        "role": message.role,
+        "content": message.content,
+    }
+    for message in messages
+]

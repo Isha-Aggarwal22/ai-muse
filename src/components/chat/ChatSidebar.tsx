@@ -12,45 +12,32 @@ import {
 
 type ChatSidebarProps = {
     chats: any[]
-    artifacts: any[]
     activeId: number | null
     sidebarOpen: boolean
     mobileOpen: boolean
-    setArtifacts: any
-    getArtifacts: (id: number) => Promise<any>
-    selectedArtifact: any
-    setSelectedArtifact: any
+    artifacts: any[]
     setActiveId: (id: number) => void
     setModel: any
     setMobileOpen: (value: boolean) => void
     setSidebarOpen: (value: any) => void
-    setChats: (value: any) => void
   
     newChat: () => void
     renameChat: (id: number, title: string) => void
     removeChat: (id: number) => void
-  
-    getMessages: (id: number) => Promise<any>
   }
   export default function ChatSidebar({
     chats,
-    artifacts,
     activeId,
     sidebarOpen,
     mobileOpen,
-    setArtifacts,
-    getArtifacts,
     setActiveId,
-    selectedArtifact,
-    setSelectedArtifact,
+    artifacts,
     setModel,
     setMobileOpen,
     setSidebarOpen,
-    setChats,
     newChat,
     renameChat,
     removeChat,
-    getMessages,
   }: ChatSidebarProps)  {
     return (
 
@@ -103,41 +90,10 @@ type ChatSidebarProps = {
           {chats.map((c) => (
             <div
               key={c.id}
-              onClick={async () => {
+              onClick={() => {
                 setActiveId(c.id);
                 setModel(c.model);
                 setMobileOpen(false);
-              
-                try {
-                    const messages = await getMessages(c.id);
-
-                    const artifactData =
-                      await getArtifacts(c.id);
-                    
-                    setArtifacts(artifactData);
-                    
-                    console.log(
-                      "Artifacts:",
-                      artifactData
-                    );
-              
-                  setChats((prev: any[])=>
-                    prev.map((chat: any) =>
-                      chat.id === c.id
-                        ? {
-                            ...chat,
-                            messages: messages.map((m: any) => ({
-                              id: m.id,
-                              role: m.role,
-                              content: m.content,
-                            })),
-                          }
-                        : chat
-                    )
-                  );
-                } catch (error) {
-                  console.error(error);
-                }
               }}
               className={cn(
                 "group flex items-center gap-2 truncate rounded-lg px-3 py-2 text-left text-sm transition-colors",
@@ -195,9 +151,36 @@ className="text-muted-foreground hover:text-red-500"
 
         <button
           key={artifact.id}
-          onClick={() =>
-            setSelectedArtifact(artifact)
-          }
+          onClick={() => {
+
+            const element = document.getElementById(
+              `message-${artifact.message_id}`
+            );
+          
+            if (element) {
+          
+              element.scrollIntoView({
+                behavior: "smooth",
+                block: "center",
+              });
+          
+              element.classList.add(
+                "ring-2",
+                "ring-blue-500",
+                "rounded-xl"
+              );
+          
+              setTimeout(() => {
+                element.classList.remove(
+                  "ring-2",
+                  "ring-blue-500",
+                  "rounded-xl"
+                );
+              }, 2000);
+          
+            }
+          
+          }}
           className="flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-sidebar-accent/60"
         >
           📄

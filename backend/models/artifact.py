@@ -29,6 +29,14 @@ class Artifact(Base):
         ),
         nullable=False
     )
+    message_id = Column(
+    Integer,
+    ForeignKey(
+        "messages.id",
+        ondelete="CASCADE"
+    ),
+    nullable=False
+)
 
     type = Column(
         String,

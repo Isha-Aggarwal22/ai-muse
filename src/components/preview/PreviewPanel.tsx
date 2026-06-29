@@ -1,46 +1,24 @@
-import { useEffect, useState } from "react";
-import { startPreview } from "@/api/previewApi";
+import ArtifactPreview from "@/components/artifacts/ArtifactPreview";
 
-type Props = {
-  artifact: any;
-};
+interface Props{
+    artifact:any;
+}
 
-export default function PreviewPanel({ artifact }: Props) {
-  const [url, setUrl] = useState("");
+export default function PreviewPanel({
+    artifact,
+}:Props){
 
-  useEffect(() => {
-    async function load() {
-      try {
-        const result = await startPreview(
-          artifact.content
-        );
-
-        setUrl(result.previewUrl);
-      } catch (err) {
-        console.error(err);
-      }
+    if(!artifact){
+        return null;
     }
 
-    if (artifact) {
-      load();
-    }
-  }, [artifact]);
-
-  if (!url) {
     return (
-      <div className="flex h-full w-full items-center justify-center">
-        Starting Preview...
-      </div>
-    );
-  }
+        <div className="h-full overflow-auto p-4">
 
-  return (
-    <div className="h-full w-full">
-      <iframe
-        src={url}
-        title="Preview"
-        className="h-full w-full border-0"
-      />
-    </div>
-  );
+            <ArtifactPreview
+                artifact={artifact}
+            />
+
+        </div>
+    );
 }

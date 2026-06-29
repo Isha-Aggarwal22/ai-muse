@@ -13,6 +13,7 @@ export interface Message {
   content: any;
   model?: "openai" | "gemini" | "claude";
   timestamp: number;
+  artifact?: any;
 }
 
 export interface Chat {
@@ -42,36 +43,51 @@ export function useChat(
     }
   }, [activeId, chats]);
 
+  
   async function loadChats() {
     try {
-
+      console.log("Loading chats...");
+  
       const data = await getChats();
-
+  
+      console.log("Chats:", data);
+  
       setChats(
         data.map((chat: any) => ({
           ...chat,
           messages: [],
         }))
       );
-
+  
     } catch (err) {
-      console.error(err);
+      console.error("Load Chats Error:", err);
     }
   }
 
   const updateActive = useCallback(
-
     (updater: (chat: Chat) => Chat) => {
-
-      setChats(prev =>
-        prev.map(chat =>
+      setChats(prev => {
+        const updatedChats = prev.map(chat =>
           chat.id === activeId
             ? updater(chat)
             : chat
-        )
-      );    },
-    [activeId]
-  );
+        );
+          const activeChat = updatedChats.find(
+          chat => chat.id === activeId
+        );
+          if (!activeChat) {
+          return updatedChats;
+        }
+          return [
+          activeChat,
+          ...updatedChats.filter(
+            chat => chat.id !== activeId
+          ),
+        ];
+        });
+      },
+      [activeId]
+    );
 
   async function newChat() {
     try {
@@ -137,7 +153,21 @@ export function useChat(
     ) {
       setActiveId(null);
     }  }
-
+    function updateChatTitle(
+        chatId: number,
+        title: string
+      ) {
+        setChats(prev =>
+          prev.map(chat =>
+            chat.id === chatId
+              ? {
+                  ...chat,
+                  title,
+                }
+              : chat
+          )
+        );
+      }
   function clearChat() {
     updateActive(chat => ({
       ...chat,
@@ -163,11 +193,7 @@ export function useChat(
     removeChat,
     clearChat,
     updateActive,
+    updateChatTitle,
     loadChats,
   };
-}
-async function sendMessage(
-    message:string,
-    model:string
-){
 }

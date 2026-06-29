@@ -1,117 +1,89 @@
 import { sendMessage } from "@/api/chat/chatApi";
 
 interface Props {
-    activeId:number|null;
-    model:string;
-    updateActive:any;
-    setInput:any;
-    setIsTyping:any;
+    activeId: number | null;
+    model: string;
+    updateActive: any;
+    setInput: any;
+    setIsTyping: any;
+    updateChatTitle: (
+        chatId: number,
+        title: string
+    ) => void;
 }
 
 export function useSendMessage({
-
     activeId,
-
     model,
-
     updateActive,
-
+    updateChatTitle,
     setInput,
-
     setIsTyping,
+}: Props) {
 
-}:Props){
+    async function send(content: string) {
 
-    async function send(content:string){
+        if (!content.trim()) return;
+        if (!activeId) return;
 
-        if(!content.trim()) return;
-
-        if(!activeId) return;
-
-        const userMessage={
-
-            id:crypto.randomUUID(),
-
-            role:"user",
-
+        const userMessage = {
+            id: crypto.randomUUID(),
+            role: "user",
             content,
-
-            timestamp:Date.now(),
-
+            timestamp: Date.now(),
         };
 
-        updateActive((chat:any)=>({
-
+        updateActive((chat: any) => ({
             ...chat,
-
-            messages:[
-
+            messages: [
                 ...chat.messages,
-
                 userMessage,
-
             ],
-
         }));
 
         setInput("");
-
         setIsTyping(true);
 
-        try{
+        try {
 
-            const data=await sendMessage(
-
+            const data = await sendMessage(
                 activeId,
-
                 content,
-
                 model
-
             );
 
-            const aiMessage={
+            if (data.title) {
+                updateChatTitle(
+                    activeId,
+                    data.title
+                );
+            }
 
-                id:crypto.randomUUID(),
-
-                role:"assistant",
-
-                content:data.response,
-
+            const aiMessage = {
+                id: crypto.randomUUID(),
+                role: "assistant",
+                content: data.response,
                 model,
-
-                timestamp:Date.now(),
-
+                timestamp: Date.now(),
+                artifact: data.artifact,
             };
 
-            updateActive((chat:any)=>({
-
+            updateActive((chat: any) => ({
                 ...chat,
-
-                messages:[
-
+                messages: [
                     ...chat.messages,
-
                     aiMessage,
-
                 ],
-
             }));
 
-        }
-
-        finally{
+        } finally {
 
             setIsTyping(false);
 
         }
-
     }
 
-    return{
-
+    return {
         send,
-
     };
-
 }
