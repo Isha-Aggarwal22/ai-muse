@@ -5,11 +5,18 @@ from services.template_service import create_project
 
 def build_project(project: dict):
 
+    framework = project["framework"]
+
     project_id, project_path = create_project(
-        project["framework"]
+        framework
     )
 
-    for file_path, content in project["files"].items():
+    generated_files = project.get(
+        "files",
+        {}
+    )
+
+    for file_path, content in generated_files.items():
 
         full_path = project_path / file_path
 
@@ -25,5 +32,7 @@ def build_project(project: dict):
 
     return {
         "project_id": project_id,
-        "project_path": project_path,
+        "framework": framework,
+        "project_path": str(project_path),
+        "preview_url": None,
     }

@@ -6,7 +6,6 @@ from app.config.system_prompt import AI_MUSE_SYSTEM_PROMPT
 
 load_dotenv()
 
-print("LOADED KEY:", os.getenv("GEMINI_API_KEY"))
 
 client = genai.Client(
     api_key=os.getenv("GEMINI_API_KEY")
@@ -41,11 +40,19 @@ Current User Query:
 {message}
 """
 
-    response = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=final_prompt
-    )
-    print("GEMINI RAW RESPONSE:", response)
-    print("GEMINI TEXT:", response.text)
+    try:
+        response = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=final_prompt,
+        )
+
+    except Exception as e:
+        print(e)
+
+        return (
+            "⚠️ Gemini is temporarily unavailable. "
+            "Please try again in a few moments."
+        )
+    
 
     return response.text

@@ -15,6 +15,8 @@ from schemas.message_schema import (
     MessageCreate,
     MessageResponse
 )
+from schemas.chat_schema import ConversationRequest
+from services.conversation_service import handle_conversation
 
 router = APIRouter(
     prefix="/chats",
@@ -156,3 +158,19 @@ def delete_chat(
     return {
         "message": "Chat deleted successfully"
     }
+
+@router.post("/conversation")
+def conversation(
+    request: ConversationRequest,
+    db: Session = Depends(get_db),
+):
+
+    result = handle_conversation(
+        chat_id=request.chat_id,
+        message=request.message,
+        model=request.model,
+        db=db,
+    )
+
+
+    return result

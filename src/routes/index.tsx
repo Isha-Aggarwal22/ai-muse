@@ -132,6 +132,7 @@ const {
   updateChatTitle,
   setInput,
   setIsTyping,
+  setArtifacts,
 });
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);

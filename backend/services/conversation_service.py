@@ -13,7 +13,8 @@ from services.ui_generation_service import generate_ui_artifact
 from services.html_generation_service import generate_html_artifact
 from services.android_generation_service import generate_android_artifact
 from services.artifact_service import save_artifact
-
+from services.title_service import generate_chat_title
+from services.preview_service import start_preview
 
 def handle_conversation(
     chat_id: int,
@@ -38,6 +39,16 @@ def handle_conversation(
         .filter(Chat.id == chat_id)
         .first()
     )
+    artifact = None
+
+    if chat.title == "New Chat":
+
+        chat.title = generate_chat_title(
+        message,
+        model,
+    )
+
+        db.commit()
 
     # Load Context
     context = get_chat_context(
@@ -66,7 +77,12 @@ def handle_conversation(
             message,
             model,
         )
+        if project is None:
 
+            response = (
+        "Gemini is temporarily unavailable. "
+        "Please try again."
+    )
         response = (
             "✅ React UI generated successfully.\n\n"
             "Open the artifact from the sidebar to preview."
@@ -120,6 +136,10 @@ def handle_conversation(
     # Save Artifact (if one was generated), now that we have message_id
     if project is not None:
 
+        preview = start_preview(project)
+
+        project["preview_url"] = preview["preview_url"]
+
         artifact_type_map = {
             "api_generation": "api_design",
             "ui_generation": "ui_design",
@@ -127,7 +147,7 @@ def handle_conversation(
             "android_generation": "android_design",
         }
 
-        save_artifact(
+        artifact = save_artifact(
             db=db,
             chat_id=chat_id,
             message_id=assistant_message.id,
@@ -135,5 +155,19 @@ def handle_conversation(
             title=message,
             content=project,
         )
-
-    return response
+    return {
+            "response": response,
+            "title": chat.title,
+            "model": model,
+            "artifact": (
+                {
+                    "id": artifact.id,
+                    "message_id": artifact.message_id,
+                    "title": artifact.title,
+                    "type": artifact.type,
+                    "content": artifact.content,
+                }
+                if artifact
+                else None
+    ),
+}

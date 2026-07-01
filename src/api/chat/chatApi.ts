@@ -67,7 +67,7 @@ export async function updateChat(
     model: string
   ) {
     const response = await fetch(
-      "http://localhost:8000/chat",
+      `${API_URL}/chats/conversation`,
       {
         method: "POST",
         headers: {
@@ -85,5 +85,7 @@ export async function updateChat(
       throw new Error("Failed to send message");
     }
   
-    return response.json();
+    const data = await response.json();
+
+    return data;
   }

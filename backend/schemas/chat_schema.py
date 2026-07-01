@@ -16,3 +16,8 @@ class ChatUpdate(BaseModel):
 
     class Config:
         from_attributes = True
+
+class ConversationRequest(BaseModel):
+    chat_id: int
+    message: str
+    model: str

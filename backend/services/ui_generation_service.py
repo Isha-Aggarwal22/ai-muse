@@ -61,6 +61,8 @@ User Request:
         model,
         [],
     )
+    if response.startswith("⚠️"):
+        raise Exception(response)
 
     return {
     "framework": "react",

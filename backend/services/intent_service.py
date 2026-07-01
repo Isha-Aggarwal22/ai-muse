@@ -1,65 +1,62 @@
 def detect_intent(message: str):
+    message = message.lower().strip()
 
-    message = message.lower()
+    generation_words = [
+        "create",
+        "generate",
+        "build",
+        "design",
+        "make",
+        "develop",
+    ]
+
+    # User must actually be asking to generate something
+    wants_generation = any(
+        word in message for word in generation_words
+    )
+
+    if not wants_generation:
+        return "chat"
 
     api_keywords = [
-        "generate api",
-        "apis",
+        "api",
         "endpoint",
         "rest api",
     ]
 
     html_keywords = [
-        "landing page",
-        "homepage",
-        "portfolio",
-        "marketing website",
         "website",
-        "restaurant website",
-        "company website",
-        "startup website",
-        "event website",
-        "personal website",
+        "landing page",
+        "portfolio",
+        "homepage",
     ]
 
     react_keywords = [
         "react",
         "dashboard",
-        "component",
         "admin panel",
         "ui",
-        "screen",
+        "component",
         "next.js",
-        "typescript",
-        "tailwind",
     ]
 
     android_keywords = [
-        "android app",
-        "android screen",
-        "android ui",
-        "mobile app",
-        "kotlin",
+        "android",
         "jetpack compose",
-        "android activity",
-        "mobile screen",
-        "android layout",
+        "kotlin",
+        "mobile app",
     ]
 
-    for keyword in api_keywords:
-        if keyword in message:
-            return "api_generation"
+    if any(keyword in message for keyword in api_keywords):
+        return "api_generation"
 
-    for keyword in html_keywords:
-        if keyword in message:
-            return "html_generation"
+    if any(keyword in message for keyword in android_keywords):
+        return "android_generation"
 
-    for keyword in android_keywords:
-        if keyword in message:
-            return "android_generation"
+    if any(keyword in message for keyword in html_keywords):
+        return "html_generation"
 
-    for keyword in react_keywords:
-        if keyword in message:
-            return "ui_generation"
+    if any(keyword in message for keyword in react_keywords):
+        return "ui_generation"
 
     return "chat"

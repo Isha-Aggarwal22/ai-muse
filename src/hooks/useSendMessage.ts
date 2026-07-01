@@ -10,6 +10,7 @@ interface Props {
         chatId: number,
         title: string
     ) => void;
+    setArtifacts: any;
 }
 
 export function useSendMessage({
@@ -19,6 +20,7 @@ export function useSendMessage({
     updateChatTitle,
     setInput,
     setIsTyping,
+    setArtifacts,
 }: Props) {
 
     async function send(content: string) {
@@ -51,7 +53,12 @@ export function useSendMessage({
                 content,
                 model
             );
-
+            
+            
+            if (!data) {
+                throw new Error("Backend returned null.");
+            }
+            
             if (data.title) {
                 updateChatTitle(
                     activeId,
@@ -63,7 +70,7 @@ export function useSendMessage({
                 id: crypto.randomUUID(),
                 role: "assistant",
                 content: data.response,
-                model,
+                model: data.model,
                 timestamp: Date.now(),
                 artifact: data.artifact,
             };
@@ -75,7 +82,12 @@ export function useSendMessage({
                     aiMessage,
                 ],
             }));
-
+            if (data.artifact) {
+                setArtifacts((prev: any[]) => [
+                    data.artifact,
+                    ...prev,
+                ]);
+            }
         } finally {
 
             setIsTyping(false);
