@@ -1,3 +1,5 @@
+import { Sandpack } from "@codesandbox/sandpack-react";
+
 type Props = {
   artifact: any;
 };

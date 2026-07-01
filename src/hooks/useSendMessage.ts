@@ -6,10 +6,17 @@ interface Props {
     updateActive: any;
     setInput: any;
     setIsTyping: any;
+
     updateChatTitle: (
         chatId: number,
         title: string
     ) => void;
+
+    getArtifacts: (
+        chatId: number
+    ) => Promise<any>;
+
+    setArtifacts: any;
 }
 
 export function useSendMessage({
@@ -19,6 +26,8 @@ export function useSendMessage({
     updateChatTitle,
     setInput,
     setIsTyping,
+    getArtifacts,
+    setArtifacts,
 }: Props) {
 
     async function send(content: string) {
@@ -51,6 +60,13 @@ export function useSendMessage({
                 content,
                 model
             );
+            if (activeId) {
+
+                const artifacts = await getArtifacts(activeId);
+            
+                setArtifacts(artifacts);
+            
+            }
 
             if (data.title) {
                 updateChatTitle(
@@ -65,7 +81,7 @@ export function useSendMessage({
                 content: data.response,
                 model,
                 timestamp: Date.now(),
-                artifact: data.artifact,
+                artifact: data.artifact ?? null,
             };
 
             updateActive((chat: any) => ({

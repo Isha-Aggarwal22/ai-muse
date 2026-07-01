@@ -13,7 +13,7 @@ from services.ui_generation_service import generate_ui_artifact
 from services.html_generation_service import generate_html_artifact
 from services.android_generation_service import generate_android_artifact
 from services.artifact_service import save_artifact
-
+from services.title_service import generate_chat_title
 
 def handle_conversation(
     chat_id: int,
@@ -38,6 +38,16 @@ def handle_conversation(
         .filter(Chat.id == chat_id)
         .first()
     )
+    artifact = None
+
+    if chat.title == "New Chat":
+
+        chat.title = generate_chat_title(
+        message,
+        model,
+    )
+
+        db.commit()
 
     # Load Context
     context = get_chat_context(
@@ -136,4 +146,18 @@ def handle_conversation(
             content=project,
         )
 
-    return response
+    return {
+    "response": response,
+    "title": chat.title,
+    "artifact": (
+        {
+            "id": artifact.id,
+            "message_id": artifact.message_id,
+            "title": artifact.title,
+            "type": artifact.type,
+            "content": artifact.content,
+        }
+        if artifact
+        else None
+    ),
+}
