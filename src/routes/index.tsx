@@ -249,7 +249,10 @@ const {
   renameChat={renameChat}
   artifacts={artifacts}
   removeChat={removeChat}
+  setSelectedArtifact={setSelectedPreviewArtifact}
+  setPreviewOpen={setPreviewOpen}
 />
+
       {/* Main area */}
       <main className="flex min-w-0 flex-1 flex-col">
       <WorkspaceHeader

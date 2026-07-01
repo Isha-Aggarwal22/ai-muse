@@ -1,13 +1,15 @@
 type ArtifactPanelProps = {
-    artifacts: any[]
-    selectedArtifact: any
-    setSelectedArtifact: any
-  }
-  export default function ArtifactPanel({
-    artifacts,
-    selectedArtifact,
-    setSelectedArtifact,
-  }: ArtifactPanelProps) {
+  artifacts: any[]
+  selectedArtifact: any
+  setSelectedArtifact: any
+  setPreviewOpen: any
+}
+export default function ArtifactPanel({
+  artifacts,
+  selectedArtifact,
+  setSelectedArtifact,
+  setPreviewOpen,
+}: ArtifactPanelProps) {
     return (
       <div className="border-t border-sidebar-border mt-2 pt-2">
   
@@ -21,9 +23,10 @@ type ArtifactPanelProps = {
   
             <button
               key={artifact.id}
-              onClick={() =>
-                setSelectedArtifact(artifact)
-              }
+              onClick={() => {
+                setSelectedArtifact(artifact);
+                setPreviewOpen(true);
+              }}
               className="rounded-lg px-3 py-2 text-left text-sm hover:bg-sidebar-accent/60"
             >
               {artifact.title}
