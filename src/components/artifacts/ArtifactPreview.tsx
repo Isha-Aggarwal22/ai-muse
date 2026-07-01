@@ -11,6 +11,9 @@ export default function ArtifactPreview({
   const isAndroid =
     artifact.content?.framework === "android";
 
+  const isIos =
+    artifact.content?.framework === "ios";
+
   if (isAndroid) {
 
     const code =
@@ -44,6 +47,30 @@ export default function ArtifactPreview({
 
         </div>
 
+      </div>
+    );
+  }
+
+  if (isIos) {
+    return (
+      <div className="flex h-full items-center justify-center bg-muted/30 p-6">
+        <div className="w-[300px] h-[620px] rounded-[3rem] border-[6px] border-foreground/90 bg-black p-2 shadow-xl flex flex-col">
+          <div className="mx-auto mt-1 mb-2 h-6 w-24 rounded-full bg-foreground/90" />
+          <div className="flex-1 rounded-[2rem] overflow-hidden">
+            {artifact.content?.files?.["preview.html"] ? (
+              <iframe
+                srcDoc={artifact.content.files["preview.html"]}
+                className="w-full h-full border-0"
+                style={{scrollbarWidth: 'none'}}
+                sandbox="allow-scripts"
+              />
+            ) : (
+              <pre className="overflow-y-auto h-full whitespace-pre-wrap break-words font-mono text-[9px] text-muted-foreground p-3">
+                {artifact.content?.files?.["ContentView.swift"]?.slice(0, 1500)}
+              </pre>
+            )}
+          </div>
+        </div>
       </div>
     );
   }

@@ -5,6 +5,8 @@ from models.chat import Chat
 
 import json
 
+from services.ios_generation_service import generate_ios_artifact
+
 from services.context_service import get_chat_context
 from services.chat_service import get_response
 from services.intent_service import detect_intent
@@ -96,6 +98,18 @@ def handle_conversation(
             "Open the artifact from the sidebar to preview."
         )
 
+    elif intent == "ios_generation":
+
+        project = generate_ios_artifact(
+            message,
+            model,
+        )
+
+        response = (
+            "✅ iOS app generated successfully.\n\n"
+            "Open the artifact from the sidebar to preview."
+        )
+
     else:
 
         project = None
@@ -125,6 +139,7 @@ def handle_conversation(
             "ui_generation": "ui_design",
             "html_generation": "html_design",
             "android_generation": "android_design",
+            "ios_generation": "ios_design",
         }
 
         save_artifact(

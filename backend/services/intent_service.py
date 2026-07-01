@@ -46,6 +46,17 @@ def detect_intent(message: str):
         "android layout",
     ]
 
+    ios_keywords = [
+        "ios app",
+        "iphone app",
+        "swift",
+        "swiftui",
+        "ios screen",
+        "iphone screen",
+        "apple app",
+        "ios ui",
+    ]
+
     for keyword in api_keywords:
         if keyword in message:
             return "api_generation"
@@ -57,6 +68,10 @@ def detect_intent(message: str):
     for keyword in android_keywords:
         if keyword in message:
             return "android_generation"
+
+    for keyword in ios_keywords:
+        if keyword in message:
+            return "ios_generation"
 
     for keyword in react_keywords:
         if keyword in message:
