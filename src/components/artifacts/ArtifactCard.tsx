@@ -23,7 +23,11 @@ export default function ArtifactCard({
       </h3>
 
       <p className="mt-1 text-sm text-muted-foreground">
-        React UI Project
+        {artifact.content?.framework === "android"
+          ? "Android Project"
+          : artifact.content?.framework === "html"
+          ? "HTML Project"
+          : "React UI Project"}
       </p>
 
       <div className="mt-4 flex flex-wrap gap-2">

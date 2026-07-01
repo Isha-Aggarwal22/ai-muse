@@ -1,8 +1,7 @@
 from sqlalchemy.orm import Session
-from sqlalchemy.sql import func
 
-from models.chat import Chat
 from models.message import Message
+from models.chat import Chat
 
 import json
 
@@ -12,8 +11,8 @@ from services.intent_service import detect_intent
 from services.api_generation_service import generate_api_artifact
 from services.ui_generation_service import generate_ui_artifact
 from services.html_generation_service import generate_html_artifact
+from services.android_generation_service import generate_android_artifact
 from services.artifact_service import save_artifact
-from services.title_service import generate_chat_title
 
 
 def handle_conversation(
@@ -23,10 +22,7 @@ def handle_conversation(
     db: Session,
 ):
 
-    # ------------------------------------
     # Save User Message
-    # ------------------------------------
-
     user_message = Message(
         chat_id=chat_id,
         role="user",
@@ -35,57 +31,22 @@ def handle_conversation(
 
     db.add(user_message)
     db.commit()
-    # ------------------------------------
-    # Load Chat
-    # ------------------------------------
 
+    # Load Chat
     chat = (
         db.query(Chat)
         .filter(Chat.id == chat_id)
         .first()
     )
-    # -----------------------------
-# Update Last Activity
-# -----------------------------
-    chat.updated_at = func.now()
-    db.commit()
 
-    # ------------------------------------
-    # Generate Chat Title
-    # ------------------------------------
-
-    if chat.title == "New Chat":
-
-        chat.title = generate_chat_title(
-            message,
-            model,
-        )
-
-        db.commit()
-
-    # ------------------------------------
     # Load Context
-    # ------------------------------------
-
     context = get_chat_context(
         db,
         chat_id,
     )
 
-    # ------------------------------------
     # Detect Intent
-    # ------------------------------------
-
     intent = detect_intent(message)
-
-    project = None
-    artifact = None
-    artifact_type = None
-    artifact_title = None
-
-    # ------------------------------------
-    # API Generation
-    # ------------------------------------
 
     if intent == "api_generation":
 
@@ -94,17 +55,10 @@ def handle_conversation(
             model,
         )
 
-        artifact_type = "api_design"
-        artifact_title = message
-
         response = (
             "✅ API generated successfully.\n\n"
-            "Open the artifact from the chat or workspace."
+            "Open the artifact from the sidebar."
         )
-
-    # ------------------------------------
-    # UI Generation
-    # ------------------------------------
 
     elif intent == "ui_generation":
 
@@ -113,17 +67,10 @@ def handle_conversation(
             model,
         )
 
-        artifact_type = "ui_design"
-        artifact_title = message
-
         response = (
             "✅ React UI generated successfully.\n\n"
-            "Open the artifact from the chat or workspace."
+            "Open the artifact from the sidebar to preview."
         )
-
-    # ------------------------------------
-    # HTML Generation
-    # ------------------------------------
 
     elif intent == "html_generation":
 
@@ -132,19 +79,26 @@ def handle_conversation(
             model,
         )
 
-        artifact_type = "html_design"
-        artifact_title = message
-
         response = (
             "✅ HTML website generated successfully.\n\n"
-            "Open the artifact from the chat or workspace."
+            "Open the artifact from the sidebar to preview."
         )
 
-    # ------------------------------------
-    # Normal Conversation
-    # ------------------------------------
+    elif intent == "android_generation":
+
+        project = generate_android_artifact(
+            message,
+            model,
+        )
+
+        response = (
+            "✅ Android app generated successfully.\n\n"
+            "Open the artifact from the sidebar to preview."
+        )
 
     else:
+
+        project = None
 
         response = get_response(
             message,
@@ -152,10 +106,7 @@ def handle_conversation(
             context,
         )
 
-    # ------------------------------------
-    # Save Assistant Message
-    # ------------------------------------
-
+    # Save Assistant Response
     assistant_message = Message(
         chat_id=chat_id,
         role="assistant",
@@ -166,37 +117,23 @@ def handle_conversation(
     db.commit()
     db.refresh(assistant_message)
 
-    # ------------------------------------
-    # Save Artifact
-    # ------------------------------------
-
+    # Save Artifact (if one was generated), now that we have message_id
     if project is not None:
 
-        artifact = save_artifact(
+        artifact_type_map = {
+            "api_generation": "api_design",
+            "ui_generation": "ui_design",
+            "html_generation": "html_design",
+            "android_generation": "android_design",
+        }
+
+        save_artifact(
             db=db,
             chat_id=chat_id,
             message_id=assistant_message.id,
-            artifact_type=artifact_type,
-            title=artifact_title,
+            artifact_type=artifact_type_map[intent],
+            title=message,
             content=project,
         )
 
-    # ------------------------------------
-    # Response
-    # ------------------------------------
-
-    return {
-        "response": response,
-        "title": chat.title,
-        "artifact": (
-            {
-                "id": artifact.id,
-                "message_id": artifact.message_id,
-                "title": artifact.title,
-                "type": artifact.type,
-                "content": artifact.content,
-            }
-            if artifact
-            else None
-        ),
-    }
+    return response

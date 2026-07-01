@@ -49,6 +49,7 @@ def chat(
     message=request.message,
     model=request.model,
     db=db,
-)
+    )
 
-    return data
+
+    return {"response": data}

@@ -34,6 +34,18 @@ def detect_intent(message: str):
         "tailwind",
     ]
 
+    android_keywords = [
+        "android app",
+        "android screen",
+        "android ui",
+        "mobile app",
+        "kotlin",
+        "jetpack compose",
+        "android activity",
+        "mobile screen",
+        "android layout",
+    ]
+
     for keyword in api_keywords:
         if keyword in message:
             return "api_generation"
@@ -41,6 +53,10 @@ def detect_intent(message: str):
     for keyword in html_keywords:
         if keyword in message:
             return "html_generation"
+
+    for keyword in android_keywords:
+        if keyword in message:
+            return "android_generation"
 
     for keyword in react_keywords:
         if keyword in message:

@@ -6,10 +6,11 @@ from app.config.system_prompt import AI_MUSE_SYSTEM_PROMPT
 
 load_dotenv()
 
+print("LOADED KEY:", os.getenv("GEMINI_API_KEY"))
+
 client = genai.Client(
     api_key=os.getenv("GEMINI_API_KEY")
 )
-
 def get_gemini_response(
     message: str,
     context: list = None,
@@ -44,5 +45,7 @@ Current User Query:
         model="gemini-2.5-flash",
         contents=final_prompt
     )
+    print("GEMINI RAW RESPONSE:", response)
+    print("GEMINI TEXT:", response.text)
 
     return response.text

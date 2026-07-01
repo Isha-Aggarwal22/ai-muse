@@ -8,6 +8,40 @@ export default function ArtifactPreview({
 
   if (!artifact) return null;
 
+  const isAndroid =
+    artifact.content?.framework === "android";
+
+  if (isAndroid) {
+
+    const code =
+      artifact.content?.files?.["MainActivity.kt"] ?? "";
+
+    return (
+      <div className="flex h-full items-center justify-center bg-muted/30 p-6">
+
+        <div className="w-[300px] h-[620px] rounded-[2.5rem] border-4 border-foreground/80 bg-black p-3 shadow-xl flex flex-col">
+
+          <div className="mx-auto mb-2 h-1.5 w-16 rounded-full bg-foreground/40" />
+
+          <div className="flex-1 overflow-y-auto rounded-2xl bg-background p-3 text-[10px] leading-relaxed">
+
+            <p className="mb-2 text-xs font-semibold text-center">
+              {artifact.title}
+            </p>
+
+            <pre className="whitespace-pre-wrap break-words font-mono text-[9px] text-muted-foreground">
+              {code.slice(0, 1500)}
+              {code.length > 1500 ? "\n..." : ""}
+            </pre>
+
+          </div>
+
+        </div>
+
+      </div>
+    );
+  }
+
   return (
     <div className="flex h-full items-center justify-center">
 
