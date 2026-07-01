@@ -34,15 +34,15 @@ export default function ArtifactCard({
 
         <button
           onClick={onPreview}
-          className="flex items-center gap-2 rounded-lg border px-3 py-2 hover:bg-accent"
+          className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-all duration-200 hover:bg-accent hover:scale-105 hover:shadow-md active:scale-95"
         >
-          <Eye className="h-4 w-4" />
+          <Eye className="h-4 w-4 transition-transform duration-200 group-hover:rotate-12" />
           Preview
         </button>
 
         <button
           onClick={onCode}
-          className="flex items-center gap-2 rounded-lg border px-3 py-2 hover:bg-accent"
+          className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-all duration-200 hover:bg-accent hover:scale-105 hover:shadow-md active:scale-95"
         >
           <Code2 className="h-4 w-4" />
           Code
@@ -50,7 +50,7 @@ export default function ArtifactCard({
 
         <button
           onClick={onCopy}
-          className="flex items-center gap-2 rounded-lg border px-3 py-2 hover:bg-accent"
+          className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-all duration-200 hover:bg-accent hover:scale-105 hover:shadow-md active:scale-95"
         >
           <Copy className="h-4 w-4" />
           Copy
@@ -58,7 +58,7 @@ export default function ArtifactCard({
 
         <button
           onClick={onExport}
-          className="flex items-center gap-2 rounded-lg border px-3 py-2 hover:bg-accent"
+          className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-all duration-200 hover:bg-accent hover:scale-105 hover:shadow-md active:scale-95"
         >
           <Download className="h-4 w-4" />
           Export

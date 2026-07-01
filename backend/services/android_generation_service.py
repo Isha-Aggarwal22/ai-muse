@@ -47,7 +47,7 @@ Return ONLY a JSON object with exactly 2 keys:
 }
 
 Preview HTML requirements:
-- Add this CSS in <style> tag: body::-webkit-scrollbar { display: none; } body { -ms-overflow-style: none; scrollbar-width: none; }
+- - Add this CSS in <style> tag: * { box-sizing: border-box; max-width: 100%; } body { overflow-x: hidden; scrollbar-width: none; -ms-overflow-style: none; } body::-webkit-scrollbar { display: none; } ::-webkit-scrollbar { display: none; }
 - Do NOT use <img> tags anywhere — use emojis or CSS/Unicode icons instead
 - Do NOT use any external image URLs
 - Use Tailwind CSS via CDN
