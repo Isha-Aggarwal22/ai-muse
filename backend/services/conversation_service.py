@@ -49,6 +49,16 @@ def handle_conversation(
     )
 
         db.commit()
+    artifact = None
+
+    if chat.title == "New Chat":
+
+        chat.title = generate_chat_title(
+        message,
+        model,
+    )
+
+        db.commit()
 
     # Load Context
     context = get_chat_context(

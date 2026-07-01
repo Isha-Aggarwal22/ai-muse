@@ -6,6 +6,7 @@ interface Props {
     updateActive: any;
     setInput: any;
     setIsTyping: any;
+
     updateChatTitle: (
         chatId: number,
         title: string
@@ -72,7 +73,7 @@ export function useSendMessage({
                 content: data.response,
                 model: data.model,
                 timestamp: Date.now(),
-                artifact: data.artifact,
+                artifact: data.artifact ?? null,
             };
 
             updateActive((chat: any) => ({
