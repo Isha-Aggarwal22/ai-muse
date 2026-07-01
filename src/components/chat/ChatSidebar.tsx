@@ -24,6 +24,8 @@ type ChatSidebarProps = {
     newChat: () => void
     renameChat: (id: number, title: string) => void
     removeChat: (id: number) => void
+    setSelectedArtifact: any
+    setPreviewOpen: any
   }
   export default function ChatSidebar({
     chats,
@@ -38,6 +40,8 @@ type ChatSidebarProps = {
     newChat,
     renameChat,
     removeChat,
+    setSelectedArtifact,
+    setPreviewOpen,
   }: ChatSidebarProps)  {
     return (
 
@@ -152,34 +156,8 @@ className="text-muted-foreground hover:text-red-500"
         <button
           key={artifact.id}
           onClick={() => {
-
-            const element = document.getElementById(
-              `message-${artifact.message_id}`
-            );
-          
-            if (element) {
-          
-              element.scrollIntoView({
-                behavior: "smooth",
-                block: "center",
-              });
-          
-              element.classList.add(
-                "ring-2",
-                "ring-blue-500",
-                "rounded-xl"
-              );
-          
-              setTimeout(() => {
-                element.classList.remove(
-                  "ring-2",
-                  "ring-blue-500",
-                  "rounded-xl"
-                );
-              }, 2000);
-          
-            }
-          
+            setSelectedArtifact(artifact);
+            setPreviewOpen(true);
           }}
           className="flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-sidebar-accent/60"
         >

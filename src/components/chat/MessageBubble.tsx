@@ -51,6 +51,7 @@ export default function MessageBubble({
 
   return (
     <div
+      id={`message-${message.id}`}
       className={cn(
         "flex gap-3 animate-fade-in",
         isUser && "flex-row-reverse"
