@@ -21,20 +21,26 @@ export default function ArtifactPreview({
 
         <div className="w-[300px] h-[620px] rounded-[2.5rem] border-4 border-foreground/80 bg-black p-3 shadow-xl flex flex-col">
 
-          <div className="mx-auto mb-2 h-1.5 w-16 rounded-full bg-foreground/40" />
+        <div className="mx-auto mb-2 h-1.5 w-16 rounded-full bg-foreground/40" />
 
-          <div className="flex-1 overflow-y-auto rounded-2xl bg-background p-3 text-[10px] leading-relaxed">
+        <div className="flex-1 rounded-2xl overflow-hidden" style={{scrollbarWidth: 'none'}}>
 
-            <p className="mb-2 text-xs font-semibold text-center">
-              {artifact.title}
-            </p>
+  {artifact.content?.files?.["preview.html"] ? (
+    <iframe
+      srcDoc={artifact.content.files["preview.html"]}
+      className="w-full h-full border-0"
+                style={{scrollbarWidth: 'none', overflow: 'hidden'}}
+      sandbox="allow-scripts"
+      scrolling="auto"
+    />
+  ) : (
+    <pre className="overflow-y-auto h-full whitespace-pre-wrap break-words font-mono text-[9px] text-muted-foreground p-3">
+      {code.slice(0, 1500)}
+      {code.length > 1500 ? "\n..." : ""}
+    </pre>
+  )}
 
-            <pre className="whitespace-pre-wrap break-words font-mono text-[9px] text-muted-foreground">
-              {code.slice(0, 1500)}
-              {code.length > 1500 ? "\n..." : ""}
-            </pre>
-
-          </div>
+</div>
 
         </div>
 

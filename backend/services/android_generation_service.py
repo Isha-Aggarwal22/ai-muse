@@ -40,13 +40,21 @@ Code Quality:
 - No TODOs
 - No lorem ipsum text, use realistic sample content
 
-Return ONLY valid Kotlin code.
+Return ONLY a JSON object with exactly 2 keys:
+{
+  "kotlin": "<full MainActivity.kt content here>",
+  "preview": "<full HTML file with Tailwind CSS that visually matches the Android UI>"
+}
 
-Do not explain anything.
-
-Do not wrap inside markdown.
-
-Output only the contents of MainActivity.kt.
+Preview HTML requirements:
+- Add this CSS in <style> tag: body::-webkit-scrollbar { display: none; } body { -ms-overflow-style: none; scrollbar-width: none; }
+- Do NOT use <img> tags anywhere — use emojis or CSS/Unicode icons instead
+- Do NOT use any external image URLs
+- Use Tailwind CSS via CDN
+- Match the same UI layout, colors, and components
+- Material3 style — rounded corners, proper shadows, dark/light colors
+- Fully self-contained single HTML file
+- No explanation, no markdown, just the JSON object
 """
 
 
@@ -63,12 +71,25 @@ User Request:
 {prompt}
 """
 
-    kotlin_code = get_response(
-        final_prompt,
-        model,
-        []
-    )
-
+    import json
+    raw = get_response(final_prompt, model, [])
+    try:
+        clean = raw.strip()
+        # Remove ```json or ``` from start
+        if "```json" in clean:
+            clean = clean.split("```json", 1)[1]
+        elif clean.startswith("```"):
+            clean = clean[3:]
+        # Remove ``` from end
+        if clean.strip().endswith("```"):
+            clean = clean.rsplit("```", 1)[0]
+        parsed = json.loads(clean.strip())
+        kotlin_code = parsed.get("kotlin", "")
+        preview_html = parsed.get("preview", "")
+    except Exception as e:
+        print("JSON PARSE ERROR:", e)
+        kotlin_code = raw
+        preview_html = ""
     project = {
 
         "framework": "android",
@@ -80,9 +101,8 @@ User Request:
         "previewUrl": "",
 
         "files": {
-
-            "MainActivity.kt": kotlin_code
-
+            "MainActivity.kt": kotlin_code,
+            "preview.html": preview_html,
         }
 
     }
