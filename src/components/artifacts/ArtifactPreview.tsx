@@ -14,6 +14,9 @@ export default function ArtifactPreview({
   const isIos =
     artifact.content?.framework === "ios";
 
+    const isHtml =
+    artifact.content?.framework === "html";  
+
   if (isAndroid) {
 
     const code =
@@ -71,6 +74,19 @@ export default function ArtifactPreview({
             )}
           </div>
         </div>
+      </div>
+    );
+  }
+
+  if (isHtml) {
+    return (
+      <div className="h-full w-full">
+        <iframe
+          srcDoc={artifact.content?.files?.["index.html"] ?? ""}
+          className="w-full h-full border-0"
+          sandbox="allow-scripts"
+          title="HTML Preview"
+        />
       </div>
     );
   }
