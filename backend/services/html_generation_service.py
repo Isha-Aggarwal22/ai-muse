@@ -26,9 +26,8 @@ index.html
 === Images ===
 - Real images ARE allowed and REQUIRED for hero mockups, product screenshots, avatars, and testimonial photos
 - Use these URL formats (always work, no API key needed):
-  - Photos: https://images.unsplash.com/photo-{{relevant-id}}?w=800&h=600&fit=crop&q=80
-  - Reliable fallback: https://picsum.photos/seed/{{keyword}}/800/600
-  - Avatars: https://i.pravatar.cc/150?img={{1-70}}
+  - Photos (ALWAYS use this, never guess Unsplash photo IDs — they will break): https://picsum.photos/seed/{descriptive-keyword}/800/600 — use a relevant keyword like "hero1", "product1", "team1", "office1" etc.
+- Avatars: https://i.pravatar.cc/150?img={1-70}
 - Use proper object-fit: cover, rounded corners, and subtle shadows on all images
 - Do NOT leave hero sections or feature sections without any visual — flat text-only sections look cheap
 

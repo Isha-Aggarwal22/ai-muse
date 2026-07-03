@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-
+import json
 from database.dependencies import get_db
 from models.chat import Chat
 from schemas.chat_schema import ChatCreate, ChatResponse
@@ -95,6 +95,9 @@ def get_messages(
             .filter(Artifact.message_id == message.id)
             .first()
         )
+
+        if artifact and isinstance(artifact.content, str):
+            artifact.content = json.loads(artifact.content)
 
         result.append(
             {

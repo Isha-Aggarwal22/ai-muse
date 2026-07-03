@@ -38,7 +38,7 @@ Touch targets: minimum 44x44pt for all interactive elements
 - Keep the Swift code reasonably concise — prioritize a clean, working single screen over excessive sample data. Limit sample/mock data arrays to a maximum of 4-5 items.
 
 === Preview HTML requirements ===
-- Use Tailwind CSS via CDN
+- Use Tailwind CSS via this EXACT script tag in <head> (do not use any other Tailwind CDN URL, they will break): <script src="https://cdn.tailwindcss.com"></script>
 - Match the same UI layout, colors, and components as the Swift version
 - Use Lucide icons via CDN for ALL icons — add this script tag: <script src="https://unpkg.com/lucide@latest"></script> and call lucide.createIcons() at the end. NEVER use emojis as icons or decoration.
 - Images: ALWAYS use this exact format (never guess Unsplash photo IDs, they will break): https://picsum.photos/seed/{descriptive-keyword}/400/400 — replace {descriptive-keyword} with a relevant word like "pizza", "burger", "sushi", "restaurant1", "avatar1" etc. Each image should use a different, relevant keyword so images vary. Do NOT use images.unsplash.com URLs under any circumstances — they require exact real photo IDs which you cannot reliably generate and will always result in broken images. Use real <img> tags with proper object-cover styling and rounded corners. Real images are REQUIRED for hero sections, cards, avatars, and thumbnails — do not skip them.

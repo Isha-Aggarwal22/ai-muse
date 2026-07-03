@@ -4,8 +4,11 @@ from models.message import Message
 from models.chat import Chat
 
 import json
+from services.title_service import generate_chat_title
 
 from services.ios_generation_service import generate_ios_artifact
+
+from services.clarification_service import check_clarification, GENERATION_INTENTS
 
 from services.context_service import get_chat_context
 from services.chat_service import get_response
@@ -41,6 +44,10 @@ def handle_conversation(
         .first()
     )
 
+    if chat and chat.title == "New Chat":
+        chat.title = generate_chat_title(message, model)
+        db.commit()
+
     # Load Context
     context = get_chat_context(
         db,
@@ -49,6 +56,31 @@ def handle_conversation(
 
     # Detect Intent
     intent = detect_intent(message)
+
+    clarity = {
+    "needs_clarification": False,
+    "questions": None
+    }
+
+    if chat.pending_intent:
+        message = f"{chat.pending_message}\n\nAdditional details: {message}"
+        intent = chat.pending_intent
+        chat.pending_intent = None
+        chat.pending_message = None
+        db.commit()
+    elif intent in GENERATION_INTENTS:
+        clarity = check_clarification(message, model)
+    if clarity["needs_clarification"]:
+        chat.pending_intent = intent
+        chat.pending_message = message
+        db.commit()
+        assistant_message = Message(chat_id=chat_id, role="assistant", content=json.dumps(clarity["questions"]))
+        db.add(assistant_message)
+        db.commit()
+        db.refresh(assistant_message)
+        return clarity["questions"]
+
+
 
     if intent == "api_generation":
 
@@ -147,7 +179,7 @@ def handle_conversation(
             chat_id=chat_id,
             message_id=assistant_message.id,
             artifact_type=artifact_type_map[intent],
-            title=message,
+            title=generate_chat_title(message, model),
             content=project,
         )
 

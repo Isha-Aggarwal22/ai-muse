@@ -17,6 +17,9 @@ export default function ArtifactPreview({
     const isHtml =
     artifact.content?.framework === "html";  
 
+    const isReact =
+    artifact.content?.framework === "react";
+
   if (isAndroid) {
 
     const code =
@@ -36,7 +39,7 @@ export default function ArtifactPreview({
       srcDoc={artifact.content.files["preview.html"]}
       className="w-full h-full border-0"
                 style={{scrollbarWidth: 'none', overflow: 'hidden'}}
-      sandbox="allow-scripts"
+      sandbox="allow-scripts allow-same-origin"
       scrolling="auto"
     />
   ) : (
@@ -91,6 +94,20 @@ export default function ArtifactPreview({
     );
   }
 
+  if (isReact) {
+    return (
+      <div className="h-full w-full">
+        <iframe
+          srcDoc={artifact.content?.files?.["preview.html"] ?? ""}
+          className="w-full h-full border-0"
+          sandbox="allow-scripts"
+          title="React Preview"
+        />
+      </div>
+    );
+  }
+
+  
   return (
     <div className="flex h-full items-center justify-center">
 
