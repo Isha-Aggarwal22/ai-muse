@@ -33,6 +33,12 @@ export const Route = createFileRoute("/")({
         content: "A modern multi-model AI chat experience.",
       },
     ],
+    links: [
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Space+Grotesk&family=DM+Sans&family=Syne&family=Plus+Jakarta+Sans&family=Sora&family=Manrope&family=Outfit&family=Figtree&display=swap",
+      },
+    ],
   }),
   component: ChatApp,
 });
@@ -288,6 +294,7 @@ const {
     message={m}
     models={MODELS}
     formatTime={formatTime}
+    onSelectOption={(option) => send(option)}
 />
 
     {m.role === "assistant" &&

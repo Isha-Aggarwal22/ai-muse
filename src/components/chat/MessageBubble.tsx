@@ -3,6 +3,8 @@ import { Check, Copy, Sparkles, User } from "lucide-react";
 import ArtifactCard from "@/components/artifacts/ArtifactCard";
 import { cn } from "@/lib/utils";
 import { FormattedContent } from "@/components/chat/FormattedContent";
+import ClarificationCard from "@/components/chat/ClarificationCard";
+
 
 type ModelMeta = {
   name: string;
@@ -22,13 +24,17 @@ interface Props {
   message: Message;
   models: Record<string, ModelMeta>;
   formatTime: (ts: number) => string;
+  onSelectOption?: (option: string) => void;
 }
 
 export default function MessageBubble({
   message,
   models,
   formatTime,
+  onSelectOption,
 }: Props) {
+
+
   const [copied, setCopied] = useState(false);
 
   const isUser = message.role === "user";
@@ -109,9 +115,26 @@ export default function MessageBubble({
               : "border border-border bg-card text-card-foreground"
           )}
         >
-          <FormattedContent
-            content={message.content}
-          />
+          {(() => {
+                let parsed = null;
+                try {
+                  parsed = typeof message.content === "string" ? JSON.parse(message.content) : message.content;
+                } catch {}
+
+                if (parsed?.kind === "clarification" && parsed?.question && parsed?.options && onSelectOption) {
+                  return (
+                    <ClarificationCard
+                      question={parsed.question}
+                      type={parsed.type}
+                      options={parsed.options}
+                      onSelect={onSelectOption}
+                    />
+                  );
+                }
+
+                return <FormattedContent content={message.content} />;
+              })()}
+
 
           {!isUser && (
             <button
