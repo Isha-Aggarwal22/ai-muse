@@ -5,20 +5,11 @@ from models.chat import Chat
 
 import json
 from services.title_service import generate_chat_title
-
-from services.ios_generation_service import generate_ios_artifact
-
-from services.clarification_service import check_clarification, GENERATION_INTENTS
-
 from services.context_service import get_chat_context
 from services.chat_service import get_response
-from services.intent_service import detect_intent
-from services.api_generation_service import generate_api_artifact
-from services.ui_generation_service import generate_ui_artifact
-from services.html_generation_service import generate_html_artifact
-from services.android_generation_service import generate_android_artifact
 from services.artifact_service import save_artifact
-
+from services.request_analyzer import analyze_request
+from services.generation_dispatcher import dispatch_generation
 
 def handle_conversation(
     chat_id: int,
@@ -54,107 +45,86 @@ def handle_conversation(
         chat_id,
     )
 
-    # Detect Intent
-    intent = detect_intent(message)
+    # User is answering a previous clarification
+    if chat.pending_message and chat.pending_intent:
 
-    clarity = {
-    "needs_clarification": False,
-    "questions": None
-    }
+        previous_analysis = json.loads(chat.pending_intent)
+        print(previous_analysis)
+        message = f"""
+            Original Request:
+            {chat.pending_message}
 
-    if chat.pending_intent:
-        message = f"{chat.pending_message}\n\nAdditional details: {message}"
-        intent = chat.pending_intent
-        chat.pending_intent = None
+            User Clarification:
+            {message}
+            """
+
         chat.pending_message = None
+        chat.pending_intent = None
         db.commit()
+        context = get_chat_context(
+        db,
+        chat_id,
+    )
 
+    analysis = analyze_request(
+    message,
+    context,
+)
 
-    elif intent in GENERATION_INTENTS:
-        clarity = check_clarification(message, model)
+    print("REQUEST ANALYSIS:", analysis)
 
+    if analysis["clarification_required"]:
 
-    if clarity["needs_clarification"]:
-        chat.pending_intent = intent
         chat.pending_message = message
+        chat.pending_intent = json.dumps(analysis)
         db.commit()
-        content = json.dumps({"kind": "clarification", **clarity["data"]})
-        assistant_message = Message(chat_id=chat_id, role="assistant", content=content)
+
+        content = json.dumps({
+            "kind": "clarification",
+            "question": analysis["clarification_question"],
+            "options": analysis["clarification_options"]
+        })
+
+        assistant_message = Message(
+            chat_id=chat_id,
+            role="assistant",
+            content=content
+        )
+
         db.add(assistant_message)
         db.commit()
         db.refresh(assistant_message)
-        return {"response": content, "artifact": None, "title": chat.title}
 
+        return {
+            "response": content,
+            "artifact": None,
+            "title": chat.title
+        }
+    project = None
+    artifact_type = None
 
-    if intent == "api_generation":
+    if analysis["intent"] == "generation":
 
-        project = generate_api_artifact(
+        generation = dispatch_generation(
+            analysis,
             message,
             model,
         )
 
-        response = (
-            "✅ API generated successfully.\n\n"
-            "Open the artifact from the sidebar."
-        )
+        project = generation["project"]
 
-    elif intent == "ui_generation":
+        artifact_type = generation["artifact_type"]
 
-        project = generate_ui_artifact(
-            message,
-            model,
-        )
-
-        response = (
-            "✅ React UI generated successfully.\n\n"
-            "Open the artifact from the sidebar to preview."
-        )
-
-    elif intent == "html_generation":
-
-        project = generate_html_artifact(
-            message,
-            model,
-        )
-
-        response = (
-            "✅ HTML website generated successfully.\n\n"
-            "Open the artifact from the sidebar to preview."
-        )
-
-    elif intent == "android_generation":
-
-        project = generate_android_artifact(
-            message,
-            model,
-        )
-
-        response = (
-            "✅ Android app generated successfully.\n\n"
-            "Open the artifact from the sidebar to preview."
-        )
-
-    elif intent == "ios_generation":
-
-        project = generate_ios_artifact(
-            message,
-            model,
-        )
-
-        response = (
-            "✅ iOS app generated successfully.\n\n"
-            "Open the artifact from the sidebar to preview."
-        )
+        response = generation["response"]
 
     else:
-
-        project = None
 
         response = get_response(
             message,
             model,
             context,
         )
+    
 
     # Save Assistant Response
     assistant_message = Message(
@@ -169,27 +139,27 @@ def handle_conversation(
 
     # Save Artifact (if one was generated), now that we have message_id
     artifact_data = None
+
     if project is not None:
-        artifact_type_map = {
-            "api_generation": "api_design",
-            "ui_generation": "ui_design",
-            "html_generation": "html_design",
-            "android_generation": "android_design",
-            "ios_generation": "ios_design",
-        }
-        artifact_title = generate_chat_title(message, model)
+
+        artifact_title = generate_chat_title(
+            message,
+            model,
+        )
+
         save_artifact(
             db=db,
             chat_id=chat_id,
             message_id=assistant_message.id,
-            artifact_type=artifact_type_map[intent],
+            artifact_type=artifact_type,
             title=artifact_title,
             content=project,
         )
+
         artifact_data = {
             "id": assistant_message.id,
             "title": artifact_title,
-            "type": artifact_type_map[intent],
+            "type": artifact_type,
             "content": project,
         }
 
