@@ -17,7 +17,8 @@ import ChatSidebar from "@/components/chat/ChatSidebar";
 import ChatInput from "@/components/chat/ChatInput";
 import CodeDialog from "@/components/artifacts/CodeDialog";
 import { useCodeDialog } from "@/hooks/useCodeDialog";
-
+import JSZip from "jszip";
+import { saveAs } from "file-saver";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -321,9 +322,41 @@ m.artifact && (
         
         }}
 
-          onCopy={() => {}}
+        onCopy={async () => {
 
-          onExport={() => {}}
+          const files = m.artifact.content?.files ?? {};
+        
+          const text = Object.entries(files)
+            .map(
+              ([name, code]) =>
+                `// ${name}\n\n${code}`
+            )
+            .join("\n\n========================\n\n");
+        
+          await navigator.clipboard.writeText(text);
+        
+          alert("Code copied!");
+        }}
+
+
+        
+        onExport={async () => {
+        
+            const zip = new JSZip();
+        
+            const files = m.artifact.content?.files ?? {};
+        
+            Object.entries(files).forEach(([name, code]) => {
+                zip.file(name, code as string);
+            });
+        
+            const blob = await zip.generateAsync({
+                type: "blob",
+            });
+        
+            saveAs(blob, `${m.artifact.title}.zip`);
+        
+        }}
         />
 
     )}
