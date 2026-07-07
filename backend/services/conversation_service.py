@@ -68,18 +68,22 @@ def handle_conversation(
         chat.pending_intent = None
         chat.pending_message = None
         db.commit()
+
+
     elif intent in GENERATION_INTENTS:
         clarity = check_clarification(message, model)
+
+
     if clarity["needs_clarification"]:
         chat.pending_intent = intent
         chat.pending_message = message
         db.commit()
-        assistant_message = Message(chat_id=chat_id, role="assistant", content=json.dumps(clarity["questions"]))
+        content = json.dumps({"kind": "clarification", **clarity["data"]})
+        assistant_message = Message(chat_id=chat_id, role="assistant", content=content)
         db.add(assistant_message)
         db.commit()
         db.refresh(assistant_message)
-        return clarity["questions"]
-
+        return {"response": content, "artifact": None, "title": chat.title}
 
 
     if intent == "api_generation":
@@ -164,8 +168,8 @@ def handle_conversation(
     db.refresh(assistant_message)
 
     # Save Artifact (if one was generated), now that we have message_id
+    artifact_data = None
     if project is not None:
-
         artifact_type_map = {
             "api_generation": "api_design",
             "ui_generation": "ui_design",
@@ -173,14 +177,20 @@ def handle_conversation(
             "android_generation": "android_design",
             "ios_generation": "ios_design",
         }
-
+        artifact_title = generate_chat_title(message, model)
         save_artifact(
             db=db,
             chat_id=chat_id,
             message_id=assistant_message.id,
             artifact_type=artifact_type_map[intent],
-            title=generate_chat_title(message, model),
+            title=artifact_title,
             content=project,
         )
+        artifact_data = {
+            "id": assistant_message.id,
+            "title": artifact_title,
+            "type": artifact_type_map[intent],
+            "content": project,
+        }
 
-    return response
+    return {"response": response, "artifact": artifact_data, "title": chat.title}

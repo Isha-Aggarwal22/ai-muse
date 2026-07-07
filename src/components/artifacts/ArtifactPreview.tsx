@@ -87,7 +87,7 @@ export default function ArtifactPreview({
         <iframe
           srcDoc={artifact.content?.files?.["index.html"] ?? ""}
           className="w-full h-full border-0"
-          sandbox="allow-scripts"
+          sandbox="allow-scripts allow-same-origin"
           title="HTML Preview"
         />
       </div>
@@ -100,7 +100,7 @@ export default function ArtifactPreview({
         <iframe
           srcDoc={artifact.content?.files?.["preview.html"] ?? ""}
           className="w-full h-full border-0"
-          sandbox="allow-scripts"
+          sandbox="allow-scripts allow-same_origin"
           title="React Preview"
         />
       </div>

@@ -52,4 +52,4 @@ def chat(
     )
 
 
-    return {"response": data}
+    return data
