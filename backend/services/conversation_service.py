@@ -66,10 +66,31 @@ def handle_conversation(
         chat_id,
     )
 
-    analysis = analyze_request(
-    message,
-    context,
-)
+    try:
+        analysis = analyze_request(
+            message=message,
+            model=model,
+            context=context,
+        )
+    except Exception as e:
+        print("Analyzer Error:", e)
+
+        response = "⚠️ The selected AI model is currently unavailable. Please try again in a moment or switch to another model."
+
+        assistant_message = Message(
+            chat_id=chat_id,
+            role="assistant",
+            content=json.dumps(response),
+        )
+
+        db.add(assistant_message)
+        db.commit()
+
+        return {
+            "response": response,
+            "artifact": None,
+            "title": chat.title,
+        }
 
     print("REQUEST ANALYSIS:", analysis)
 
@@ -105,11 +126,30 @@ def handle_conversation(
 
     if analysis["intent"] == "generation":
 
-        generation = dispatch_generation(
-            analysis,
-            message,
-            model,
-        )
+        try:
+            generation = dispatch_generation(
+                analysis,
+                message,
+                model,
+            )
+        except Exception as e:
+            print("Generation Error:", e)
+
+            response = "⚠️ The selected AI model is currently unavailable. Please try again in a moment or switch to another model."
+
+            assistant_message = Message(
+                chat_id=chat_id,
+                role="assistant",
+                content=json.dumps(response),
+            )
+
+            db.add(assistant_message)
+            db.commit()
+            return {
+                "response": "⚠️ Unable to generate the requested artifact right now. Please try again.",
+                "artifact": None,
+                "title": chat.title,
+            }
 
         project = generation["project"]
 
@@ -119,11 +159,28 @@ def handle_conversation(
 
     else:
 
-        response = get_response(
-            message,
-            model,
-            context,
-        )
+        try:
+            response = get_response(
+                message,
+                model,
+                context,
+            )
+        except Exception as e:
+            print("Chat Error:", e)
+            response = "⚠️ The selected AI model is currently unavailable. Please try again in a moment or switch to another model."
+
+            assistant_message = Message(
+                chat_id=chat_id,
+                role="assistant",
+                content=json.dumps(response),
+            )
+
+            db.add(assistant_message)
+            db.commit()
+            response = (
+                "⚠️ The selected AI model is currently unavailable. "
+                "Please try again later."
+            )
     
 
     # Save Assistant Response

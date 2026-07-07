@@ -14,10 +14,14 @@ User Message:
 {message}
 """
 
-    title = get_response(
-        prompt,
-        model,
-        [],
-    )
+    try:
+        title = get_response(
+            prompt,
+            model,
+            [],
+        )
+    except Exception as e:
+        print("Title Generation Error:", e)
+        return "New Chat"
 
     return title.strip().replace('"', "")

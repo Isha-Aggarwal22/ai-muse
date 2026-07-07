@@ -1,7 +1,6 @@
 import json
 
-from services.gemini_service import get_gemini_response
-
+from services.chat_service import get_response
 
 REQUEST_ANALYZER_PROMPT = """
 You are AI-MUSE's Request Analyzer.
@@ -86,13 +85,17 @@ Return ONLY JSON.
 """
 
 
-def analyze_request(message: str, context=None):
-
-    response = get_gemini_response(
-        message=message,
-        context=context,
-        system_prompt=REQUEST_ANALYZER_PROMPT
-    )
+def analyze_request(
+    message: str,
+    model: str,
+    context=None,
+):
+    response = get_response(
+    message=message,
+    model=model,
+    context=context,
+    system_prompt=REQUEST_ANALYZER_PROMPT,
+)
 
     print("ANALYZER RAW RESPONSE:")
     print(response)
