@@ -4,6 +4,7 @@ from models.message import Message
 from models.chat import Chat
 
 import json
+
 from services.title_service import generate_chat_title
 
 from services.ios_generation_service import generate_ios_artifact
@@ -62,7 +63,32 @@ def handle_conversation(
     "questions": None
     }
 
-    if chat.pending_intent:
+    if intent == "generic_generation" and not chat.pending_intent:
+        chat.pending_intent = "generic_generation"
+        chat.pending_message = message
+        db.commit()
+        content = json.dumps({
+            "kind": "clarification",
+            "question": "Which platform is this for?",
+            "type": "text",
+            "options": ["iOS App", "Android App", "Website / Web App"]
+        })
+        assistant_message = Message(chat_id=chat_id, role="assistant", content=content)
+        db.add(assistant_message)
+        db.commit()
+        db.refresh(assistant_message)
+        return {"response": content, "artifact": None, "title": chat.title}
+
+    if chat.pending_intent == "generic_generation":
+        combined = f"{chat.pending_message}. Platform: {message}"
+        intent = detect_intent(combined)
+        message = combined
+        chat.pending_intent = None
+        chat.pending_message = None
+        db.commit()
+        clarity = check_clarification(message, model) if intent in GENERATION_INTENTS else {"needs_clarification": False, "data": None}
+
+    elif chat.pending_intent:
         message = f"{chat.pending_message}\n\nAdditional details: {message}"
         intent = chat.pending_intent
         chat.pending_intent = None
