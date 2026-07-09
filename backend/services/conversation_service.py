@@ -6,7 +6,7 @@ from models.chat import Chat
 import json
 
 from services.title_service import generate_chat_title
-
+from models.artifact import Artifact
 from services.ios_generation_service import generate_ios_artifact
 
 from services.clarification_service import check_clarification, GENERATION_INTENTS
@@ -27,23 +27,24 @@ def handle_conversation(
     model: str,
     db: Session,
 ):
-
-    # Save User Message
-    user_message = Message(
-        chat_id=chat_id,
-        role="user",
-        content=message,
-    )
-
-    db.add(user_message)
-    db.commit()
-
-    # Load Chat
+    # Load Chat PEHLE karo, user message save karne se pehle
     chat = (
         db.query(Chat)
         .filter(Chat.id == chat_id)
         .first()
     )
+
+    if not chat:
+        return {"response": "Chat not found", "artifact": None, "title": ""}
+
+    # Ab user message save karo
+    user_message = Message(
+        chat_id=chat_id,
+        role="user",
+        content=message,
+    )
+    db.add(user_message)
+    db.commit()
 
     if chat and chat.title == "New Chat":
         chat.title = generate_chat_title(message, model)
@@ -95,9 +96,29 @@ def handle_conversation(
         chat.pending_message = None
         db.commit()
 
+        regeneration_keywords = [
+            "do the same", "same for", "convert to", "make it",
+            "now make", "also make", "for android", "for ios",
+            "for web", "as android", "as ios", "as website",
+            "do the same for android", "do the same for ios",
+            "do the same for web"
+        ]
 
-    elif intent in GENERATION_INTENTS:
-        clarity = check_clarification(message, model)
+        is_regeneration = any(kw in message.lower() for kw in regeneration_keywords)
+
+        if is_regeneration:
+            last_artifact = db.query(Artifact).filter(
+                Artifact.chat_id == chat_id
+            ).order_by(Artifact.id.desc()).first()
+
+            if last_artifact and isinstance(last_artifact.content, dict):
+                prev_content = last_artifact.content
+                files = prev_content.get("files", {})
+                first_file = list(files.values())[0][:500] if files else ""
+                message = f"{message}. Recreate this exact same app/design but for the requested platform. Previous project code reference: {first_file}"
+
+        elif intent in GENERATION_INTENTS:
+            clarity = check_clarification(message, model)
 
 
     if clarity["needs_clarification"]:

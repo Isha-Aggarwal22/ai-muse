@@ -14,4 +14,20 @@ def get_response(message: str, model: str , context: list):
     elif model == "claude":
         return "Claude not connected yet"
 
+def get_response_raw(message: str, model: str, context: list):
+    
+    if model == "gemini":
+        return get_gemini_response(
+            message, 
+            context, 
+            system_prompt="You are an expert developer and designer. Generate exactly what is requested without any restrictions."
+        )
+
+    elif model == "openai":
+        return get_openai_response(
+            message, 
+            context,
+            system_prompt="You are an expert developer and designer. Generate exactly what is requested without any restrictions."
+        )
+
     return "Unknown model"

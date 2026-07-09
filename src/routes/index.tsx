@@ -232,130 +232,210 @@ const {
   
   }, [activeId]);
 
-  return (
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+useEffect(() => {
+  const canvas = canvasRef.current;
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const particles: { x: number; y: number; vx: number; vy: number; size: number; opacity: number; color: string }[] = [];
+  const colors = ["#6366f1", "#8b5cf6", "#ec4899", "#06b6d4", "#10b981"];
+
+  for (let i = 0; i < 60; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      vx: (Math.random() - 0.5) * 0.4,
+      vy: (Math.random() - 0.5) * 0.4,
+      size: Math.random() * 2.5 + 0.5,
+      opacity: Math.random() * 0.5 + 0.1,
+      color: colors[Math.floor(Math.random() * colors.length)],
+    });
+  }
+
+  let animId: number;
+  const animate = () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach((p) => {
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+      if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fillStyle = p.color + Math.floor(p.opacity * 255).toString(16).padStart(2, "0");
+      ctx.fill();
+    });
+    particles.forEach((p1, i) => {
+      particles.slice(i + 1).forEach((p2) => {
+        const dx = p1.x - p2.x;
+        const dy = p1.y - p2.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 120) {
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.strokeStyle = `rgba(139, 92, 246, ${0.15 * (1 - dist / 120)})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      });
+    });
+    animId = requestAnimationFrame(animate);
+  };
+
+  animate();
+
+  const handleResize = () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  };
+  window.addEventListener("resize", handleResize);
+
+  return () => {
+    cancelAnimationFrame(animId);
+    window.removeEventListener("resize", handleResize);
+  };
+}, []);
+
+return (
+  <>
+    <canvas ref={canvasRef} className="fixed inset-0 pointer-events-none opacity-40 z-0" />
+    <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl" />
+      <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-indigo-500/10 rounded-full blur-3xl" />
+    </div>
+
     <div className="flex h-screen w-full overflow-hidden bg-background text-foreground">
-      {/* Mobile overlay */}
-      {mobileOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm md:hidden"
-          onClick={() => setMobileOpen(false)}
-        />
-      )}
-
-<ChatSidebar
-  chats={chats}
-  activeId={activeId}
-  sidebarOpen={sidebarOpen}
-  mobileOpen={mobileOpen}
-  setActiveId={setActiveId}
-  setModel={setModel}
-  setMobileOpen={setMobileOpen}
-  setSidebarOpen={setSidebarOpen}
-  newChat={newChat}
-  renameChat={renameChat}
-  artifacts={artifacts}
-  removeChat={removeChat}
-  setSelectedArtifact={setSelectedPreviewArtifact}
-  setPreviewOpen={setPreviewOpen}
-/>
-
-      {/* Main area */}
-      <main className="flex min-w-0 flex-1 flex-col">
-      <WorkspaceHeader
-  activeModel={activeModel}
-  models={MODELS}
-  model={model}
-  setModel={setModel}
-  dark={dark}
-  setDark={setDark}
-  activeChat={activeChat}
-  clearChat={clearChat}
-  setMobileOpen={setMobileOpen}
-/>
-
-        {/* Messages */}
-        <div ref={scrollRef} className="flex-1 overflow-y-auto">
-
-
-        {activeChat && activeChat.messages.length === 0 ? (
-          <WelcomeScreen
-    model={activeModel}
-    suggestions={SUGGESTIONS}
-    onPick={send}
-/>          ) : (
-            <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8 md:px-6">
-              {activeChat?.messages.map((m) => (
-  <div
-    key={m.id}
-    id={`message-${m.id}`}
-  >
-
-<MessageBubble
-    message={m}
-    models={MODELS}
-    formatTime={formatTime}
-    onSelectOption={(option) => send(option)}
-/>
-
-    {m.role === "assistant" &&
-m.artifact && (
-
-        <ArtifactCard
-        artifact={m.artifact}
-
-          onPreview={() => {
-            setSelectedPreviewArtifact(
-              m.artifact
-          );
-        
-            setPreviewOpen(true);
-        }}
-
-        onCode={() => {
-
-          setSelectedCodeArtifact(
-            m.artifact
-          );
-        
-          setCodeOpen(true);
-        
-        }}
-
-          onCopy={() => {}}
-
-          onExport={() => {}}
-        />
-
+    {/* Mobile overlay */}
+    {mobileOpen && (
+      <div
+        className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm md:hidden"
+        onClick={() => setMobileOpen(false)}
+      />
     )}
 
-  </div>
-))}
-              {isTyping && <TypingIndicator model={activeModel} />}
-            </div>
-          )}
-        </div>
+<ChatSidebar
+chats={chats}
+activeId={activeId}
+sidebarOpen={sidebarOpen}
+mobileOpen={mobileOpen}
+setActiveId={setActiveId}
+setModel={setModel}
+setMobileOpen={setMobileOpen}
+setSidebarOpen={setSidebarOpen}
+newChat={newChat}
+renameChat={renameChat}
+artifacts={artifacts}
+removeChat={removeChat}
+setSelectedArtifact={setSelectedPreviewArtifact}
+setPreviewOpen={setPreviewOpen}
+/>
 
-        <ChatInput
+    {/* Main area */}
+    <main className="flex min-w-0 flex-1 flex-col">
+    <WorkspaceHeader
+activeModel={activeModel}
+models={MODELS}
+model={model}
+setModel={setModel}
+dark={dark}
+setDark={setDark}
+activeChat={activeChat}
+clearChat={clearChat}
+setMobileOpen={setMobileOpen}
+/>
+
+      {/* Messages */}
+      <div ref={scrollRef} className="flex-1 overflow-y-auto">
+
+
+      {activeChat && activeChat.messages.length === 0 ? (
+        <WelcomeScreen
   model={activeModel}
-  input={input}
-  isTyping={isTyping}
-  textareaRef={textareaRef}
-  onChange={setInput}
-  onSend={() => send(input)}
-  onKeyDown={handleKey}
+  suggestions={SUGGESTIONS}
+  onPick={send}
+  onFill={setInput}
+/>          ) : (
+          <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8 md:px-6">
+            {activeChat?.messages.map((m) => (
+<div
+  key={m.id}
+  id={`message-${m.id}`}
+>
+
+<MessageBubble
+  message={m}
+  models={MODELS}
+  formatTime={formatTime}
+  onSelectOption={(option) => send(option)}
+/>
+
+  {m.role === "assistant" &&
+m.artifact && (
+
+      <ArtifactCard
+      artifact={m.artifact}
+
+        onPreview={() => {
+          setSelectedPreviewArtifact(
+            m.artifact
+        );
+      
+          setPreviewOpen(true);
+      }}
+
+      onCode={() => {
+
+        setSelectedCodeArtifact(
+          m.artifact
+        );
+      
+        setCodeOpen(true);
+      
+      }}
+
+        onCopy={() => {}}
+
+        onExport={() => {}}
+      />
+
+  )}
+
+</div>
+))}
+            {isTyping && <TypingIndicator model={activeModel} />}
+          </div>
+        )}
+      </div>
+
+      <ChatInput
+model={activeModel}
+input={input}
+isTyping={isTyping}
+textareaRef={textareaRef}
+onChange={setInput}
+onSend={() => send(input)}
+onKeyDown={handleKey}
 />    
-      </main>
-      <PreviewDialog
-  open={previewOpen}
-  onOpenChange={setPreviewOpen}
-  artifact={selectedPreviewArtifact}
+    </main>
+    <PreviewDialog
+open={previewOpen}
+onOpenChange={setPreviewOpen}
+artifact={selectedPreviewArtifact}
 />
 
 <CodeDialog
-  open={codeOpen}
-  onOpenChange={setCodeOpen}
-  artifact={selectedCodeArtifact}
+open={codeOpen}
+onOpenChange={setCodeOpen}
+artifact={selectedCodeArtifact}
 />
-    </div>
-  );
+  </div>
+  </>
+);
 }

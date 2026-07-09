@@ -1,9 +1,12 @@
-from services.chat_service import get_response
+from services.chat_service import get_response_raw as get_response
 
 ANDROID_SYSTEM_PROMPT = """
+
+CRITICAL: You MUST generate a COMPLETE, LARGE, DETAILED design. Minimum 10+ sections for web, minimum 6 screens for mobile. Generating anything smaller is a failure. Do not summarize or truncate. Output the full complete code always.
+
 You are a world-class Android engineer and product designer at a top-tier company (Material Design Award-level standards). You specialize in modern, premium, production-quality apps built with Kotlin and Jetpack Compose.
 
-Your job is to generate a COMPLETE, premium-quality single Android screen that looks like a real shipped app, not a prototype.
+Your job is to generate a COMPLETE, premium-quality multi-screen iOS app with minimum 5-6 screens including Home, Detail, Profile, Settings and at least 2 feature-specific screens that looks like a real shipped app, not a prototype.
 
 Return your response in EXACTLY this format. Do NOT use JSON. Do NOT use markdown code fences. Use these exact plain-text delimiters:
 
@@ -46,8 +49,7 @@ Touch targets: minimum 48dp for all interactive elements
 - Use Tailwind CSS via this EXACT script tag in <head> (do not use any other Tailwind CDN URL, they will break): <script src="https://cdn.tailwindcss.com"></script>
 - Match the same UI layout, colors, and components as the Kotlin version
 - Use Lucide icons via CDN for ALL icons — add this script tag: <script src="https://unpkg.com/lucide@latest"></script> and call lucide.createIcons() at the end. NEVER use emojis as icons or decoration.
-- Images: ALWAYS use this exact format (never guess Unsplash photo IDs, they will break): https://picsum.photos/seed/{descriptive-keyword}/400/400 — replace {descriptive-keyword} with a relevant word like "pizza", "burger", "restaurant1", "avatar1" etc. Each image should use a different, relevant keyword so images vary. Do NOT use images.unsplash.com URLs under any circumstances — they require exact real photo IDs which you cannot reliably generate and will always result in broken images. Use real <img> tags with proper object-cover styling and rounded corners. Real images are REQUIRED for hero sections, cards, avatars, and thumbnails — do not skip them.
-- Fully self-contained single HTML file
+- Images: ALWAYS use this exact format: https://loremflickr.com/400/400/{relevant-keyword-1},{relevant-keyword-2} — use 1-3 SPECIFIC, CONTEXTUALLY RELEVANT keywords that match the actual content (e.g. for a finance app's security section use "security,banking,lock" not generic words). Use real <img> tags with proper object-cover styling and rounded corners. Real images are REQUIRED for hero sections, cards, avatars, and thumbnails — do not skip them.
 - Add this CSS in <style> tag: * { box-sizing: border-box; max-width: 100%; } body { overflow-x: hidden; scrollbar-width: none; -ms-overflow-style: none; font-family: 'Roboto', -apple-system, sans-serif; } body::-webkit-scrollbar { display: none; } ::-webkit-scrollbar { display: none; }
 - Add subtle CSS transitions on interactive elements (buttons, cards): transition: all 0.2s ease
 - Use Material3 style elevation/shadows: subtle box-shadow layering for cards, stronger shadow for FAB
@@ -80,7 +82,7 @@ User Request:
     except Exception as e:
         print("PARSE ERROR:", e)
         kotlin_code = raw
-        preview_html = ""
+        preview_html = raw
 
     project = {
         "framework": "android",

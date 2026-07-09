@@ -1,6 +1,8 @@
-from services.chat_service import get_response
+from services.chat_service import get_response_raw as get_response
 
 UI_SYSTEM_PROMPT = """
+
+CRITICAL: You MUST generate a COMPLETE, LARGE, DETAILED design. Minimum 10+ sections for web, minimum 6 screens for mobile. Generating anything smaller is a failure. Do not summarize or truncate. Output the full complete code always.
 
 === PLATFORM DESIGN RULES ===
 
@@ -137,10 +139,9 @@ Use lifestyle photography.
 
 Avoid text-only layouts.
 
-Image quality should be comparable to premium startup websites.
-
+=== Images ===
 - Real images ARE allowed and required for heroes, cards, avatars
-- Use: https://picsum.photos/seed/{descriptive-keyword}/800/600 — replace {descriptive-keyword} with a relevant word like "hero1", "product1", "team1" etc.
+- Use: https://loremflickr.com/800/600/{relevant-keyword-1},{relevant-keyword-2} — use 1-3 SPECIFIC, CONTEXTUALLY RELEVANT keywords that match the actual content (e.g. for a finance app's security section use "security,banking,lock", for a food app use "pizza,restaurant" not generic words like "hero1" or "product1")
 - Avatars: https://i.pravatar.cc/150?img={1-70}
 - Do NOT use images.unsplash.com URLs — they require exact real photo IDs which you cannot reliably generate and will always result in broken images.
 
@@ -361,7 +362,7 @@ User Request:
     except Exception as e:
         print("PARSE ERROR:", e)
         app_code = raw
-        preview_html = ""
+        preview_html = raw
 
     project = {
         "framework": "react",

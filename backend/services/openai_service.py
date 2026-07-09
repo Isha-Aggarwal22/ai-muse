@@ -13,18 +13,19 @@ client = OpenAI(
 
 def get_openai_response(
     message: str,
-    context: list
+    context: list,
+    system_prompt: str = None
 ):
+    active_prompt = system_prompt if system_prompt else AI_MUSE_SYSTEM_PROMPT
 
     messages = [
         {
             "role": "system",
-            "content": AI_MUSE_SYSTEM_PROMPT
+            "content": active_prompt
         }
     ]
 
     for item in context:
-
         messages.append(
             {
                 "role": item["role"],

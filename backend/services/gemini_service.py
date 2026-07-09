@@ -43,7 +43,11 @@ Current User Query:
 
     response = client.models.generate_content(
         model="gemini-2.5-flash",
-        contents=final_prompt
+        contents=final_prompt,\
+        config={
+            "max_output_tokens": 65536,
+            "temperature": 0.7
+        }
     )
     print("GEMINI RAW RESPONSE:", response)
     print("GEMINI TEXT:", response.text)
