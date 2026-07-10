@@ -5,8 +5,12 @@ from services.android_generation_service import generate_android_artifact
 from services.ios_generation_service import generate_ios_artifact
 
 
-def dispatch_generation(analysis: dict, message: str, model: str):
-
+def dispatch_generation(
+    analysis: dict,
+    message: str,
+    model: str,
+    requirement_context: dict,
+):
     artifact_type = analysis.get("artifact_type")
     technology = analysis.get("technology")
 
@@ -47,8 +51,11 @@ def dispatch_generation(analysis: dict, message: str, model: str):
         generators.get(("ui", "react"))
     )
 
-    project = config["generator"](message, model)
-
+    project = config["generator"](
+    message,
+    analysis,
+    model,
+)
     return {
         "project": project,
         "artifact_type": config["artifact_type"],

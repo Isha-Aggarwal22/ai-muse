@@ -57,7 +57,7 @@ type ChatSidebarProps = {
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 text-white shadow-md">
             <Sparkles className="h-4 w-4" />
           </div>
-          <span className="truncate font-semibold tracking-tight">QicForge</span>
+          <span className="truncate font-semibold tracking-tight">QicApp Sage</span>
         </div>
         <button
           onClick={() => {

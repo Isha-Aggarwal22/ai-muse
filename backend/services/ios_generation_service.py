@@ -56,6 +56,7 @@ Do not include any explanation, preamble, or text outside the ===SWIFT===, ===PR
 
 def generate_ios_artifact(
     prompt: str,
+    requirement_context: dict,
     model: str,
 ):
 

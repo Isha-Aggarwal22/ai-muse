@@ -10,6 +10,7 @@ interface Props {
         chatId: number,
         title: string
     ) => void;
+    setArtifacts: React.Dispatch<React.SetStateAction<any[]>>;
 }
 
 export function useSendMessage({
@@ -19,6 +20,7 @@ export function useSendMessage({
     updateChatTitle,
     setInput,
     setIsTyping,
+    setArtifacts,
 }: Props) {
 
     async function send(content: string) {
@@ -67,6 +69,7 @@ export function useSendMessage({
                 timestamp: Date.now(),
                 artifact: data.artifact,
             };
+    
 
             updateActive((chat: any) => ({
                 ...chat,

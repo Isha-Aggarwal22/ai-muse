@@ -8,8 +8,10 @@ from services.title_service import generate_chat_title
 from services.context_service import get_chat_context
 from services.chat_service import get_response
 from services.artifact_service import save_artifact
-from services.request_analyzer import analyze_request
 from services.generation_dispatcher import dispatch_generation
+from services.requirement_orchestrator import (
+    build_requirement_context,
+)
 
 def handle_conversation(
     chat_id: int,
@@ -67,7 +69,7 @@ def handle_conversation(
     )
 
     try:
-        analysis = analyze_request(
+        analysis = build_requirement_context(
             message=message,
             model=model,
             context=context,
@@ -128,9 +130,10 @@ def handle_conversation(
 
         try:
             generation = dispatch_generation(
-                analysis,
-                message,
-                model,
+                analysis=analysis,
+                message=message,
+                model=model,
+                requirement_context=analysis,
             )
         except Exception as e:
             print("Generation Error:", e)

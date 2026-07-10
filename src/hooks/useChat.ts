@@ -67,27 +67,32 @@ export function useChat(
   const updateActive = useCallback(
     (updater: (chat: Chat) => Chat) => {
       setChats(prev => {
+        console.log("BEFORE:", prev);
+  
         const updatedChats = prev.map(chat =>
-          chat.id === activeId
-            ? updater(chat)
-            : chat
+          chat.id === activeId ? updater(chat) : chat
         );
-          const activeChat = updatedChats.find(
+  
+        console.log("AFTER:", updatedChats);
+  
+        const activeChat = updatedChats.find(
           chat => chat.id === activeId
         );
-          if (!activeChat) {
+  
+        if (!activeChat) {
           return updatedChats;
         }
-          return [
+  
+        return [
           activeChat,
           ...updatedChats.filter(
             chat => chat.id !== activeId
           ),
         ];
-        });
-      },
-      [activeId]
-    );
+      });
+    },
+    [activeId]
+  );
 
   async function newChat() {
     try {
