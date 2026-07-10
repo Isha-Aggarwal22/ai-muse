@@ -18,7 +18,9 @@ import ChatInput from "@/components/chat/ChatInput";
 import CodeDialog from "@/components/artifacts/CodeDialog";
 import { useCodeDialog } from "@/hooks/useCodeDialog";
 import JSZip from "jszip";
-import { saveAs } from "file-saver";
+import FileSaver from "file-saver";
+
+const { saveAs } = FileSaver;
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -139,6 +141,7 @@ const {
   updateChatTitle,
   setInput,
   setIsTyping,
+  setArtifacts,
 });
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -354,7 +357,7 @@ m.artifact && (
                 type: "blob",
             });
         
-            saveAs(blob, `${m.artifact.title}.zip`);
+            FileSaver.saveAs(blob, `${m.artifact.title}.zip`);
         
         }}
         />

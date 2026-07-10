@@ -344,6 +344,7 @@ Do not include any explanation, preamble, or text outside the ===APP===, ===PREV
 
 def generate_ui_artifact(
     prompt: str,
+    requirement_context: dict,
     model: str,
 ):
     final_prompt = f"""

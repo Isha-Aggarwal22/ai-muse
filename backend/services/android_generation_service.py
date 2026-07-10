@@ -61,6 +61,7 @@ Do not include any explanation, preamble, or text outside the ===KOTLIN===, ===P
 
 def generate_android_artifact(
     prompt: str,
+    requirement_context: dict,
     model: str,
 ):
 
