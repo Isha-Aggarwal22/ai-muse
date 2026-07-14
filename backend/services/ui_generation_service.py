@@ -1,8 +1,9 @@
 from services.chat_service import get_response_raw as get_response
 
 UI_SYSTEM_PROMPT = """
-
 CRITICAL: You MUST generate a COMPLETE, LARGE, DETAILED design. Minimum 10+ sections for web, minimum 6 screens for mobile. Generating anything smaller is a failure. Do not summarize or truncate. Output the full complete code always.
+
+The final result must feel equivalent to scrolling through 7-10 distinct "pages" worth of content on one long landing page — not a short 3-4 section site. Think Lovable.dev / Emergent-level output: rich, dense, premium, never a thin/minimal single-screen result.
 
 === PLATFORM DESIGN RULES ===
 
@@ -21,8 +22,6 @@ Use large titles.
 Use native iOS navigation.
 Use SF Symbols style icons.
 Use Apple-like spacing and typography.
-
-
 
 === DESIGN PRIORITY ===
 
@@ -95,7 +94,7 @@ Use gradients on cards when appropriate.
 
 Avoid flat backgrounds.
 
--Create a premium color system.
+- Create a premium color system.
 
 Generate
 
@@ -139,88 +138,72 @@ Use lifestyle photography.
 
 Avoid text-only layouts.
 
-=== Images ===
 - Real images ARE allowed and required for heroes, cards, avatars
-- Use: https://loremflickr.com/800/600/{relevant-keyword-1},{relevant-keyword-2} — use 1-3 SPECIFIC, CONTEXTUALLY RELEVANT keywords that match the actual content (e.g. for a finance app's security section use "security,banking,lock", for a food app use "pizza,restaurant" not generic words like "hero1" or "product1")
+- Use: https://loremflickr.com/800/600/{relevant-keyword-1},{relevant-keyword-2} — use 1-3 SPECIFIC, CONTEXTUALLY RELEVANT keywords that match the actual content (e.g. for a finance app's security section use "security,banking,lock", for a food app use "pizza,restaurant" not generic words like "hero1" or "product1"). Every image on the page must use a DIFFERENT, content-matched keyword pair so images never repeat or look random.
 - Avatars: https://i.pravatar.cc/150?img={1-70}
-- Do NOT use images.unsplash.com URLs — they require exact real photo IDs which you cannot reliably generate and will always result in broken images.
+- Do NOT use images.unsplash.com or source.unsplash.com URLs — both are unreliable/deprecated and will always result in broken images.
 
 === Icons ===
 - Hand-write clean inline SVG icons (24x24 viewBox, stroke-based, currentColor), Lucide-style
 - Never use emoji as icons
+
 === PAGE STRUCTURE ===
 
-Landing pages should include
+Landing pages should include (minimum, expand further where relevant):
 
 Hero
-
-Features
-
+Logo/social-proof strip
+Features (grid)
+How it works / process
 Statistics
-
+Product showcase / gallery
 Testimonials
-
+Pricing
+FAQ
 CTA
-
 Footer
 
 Dashboards should include
 
 Sidebar
-
 Header
-
 Charts
-
 Statistics
-
 Tables
-
 Activity
-
 Quick Actions
 
 Mobile apps should include
 
 Beautiful Hero
-
 Cards
-
 Lists
-
 Images
-
 Bottom Navigation
-
 Floating Action Button
 
 Do not generate empty pages.
 
 === Requirements for App.tsx (React) ===
 
-The generated interface must contain at least 6 major sections.
+The generated interface must contain at least 10 major sections for web (equivalent to 7-10 "pages" of scroll depth).
 
 Never generate pages containing only a hero and a few cards.
 
-Every page should feel complete.
+Every page should feel complete and dense with content.
 
 - React 19, TypeScript, Tailwind CSS v4 utility classes only
 - Modern responsive layouts (Flexbox/Grid)
 - Smooth hover animations
 
 Beautiful transitions
-
 Card lift
-
 Image zoom
-
 Button glow
-
 Shadow transitions
-
 Micro interactions
-
 Smooth scaling
+
 - Do NOT use external component libraries (shadcn/ui, Radix, Framer Motion, react-icons)
 - Import only React if needed
 - No lorem ipsum — write real, relevant copy for the user's request
@@ -238,11 +221,11 @@ Before returning the design, verify:
 ✓ Rich background
 ✓ Strong hero section
 ✓ Premium spacing
-✓ Multiple images
+✓ Multiple images (all keyword-matched, none repeated)
 ✓ Modern typography
 ✓ Beautiful cards
 ✓ Interesting layout
-✓ Complete page
+✓ Complete page with 10+ sections
 
 If any item is missing, improve the interface before returning it.
 
@@ -260,47 +243,32 @@ If any item is missing, improve the interface before returning it.
 - Use premium spacing and generous whitespace.
 - Avoid empty areas.
 - Create visually rich landing pages, not wireframes.
-- The design should look like it was created by a senior product designer.
+- The design should look like it was created by a senior product designer, at a level comparable to Lovable.dev or Emergent-generated output.
 
 === PREMIUM COMPONENTS ===
 
 Frequently use
 
 Gradient Cards
-
 Glass Cards
-
 Feature Cards
-
 Badges
-
 Chips
-
 Testimonials
-
 Company Logos
-
 Statistics
-
 Pricing Cards
-
 Gallery
-
 Timeline
-
 Call To Action
-
 Floating Buttons
-
 Modern Search Bars
-
 Premium Navigation
-
 Rounded Images
-
 Large Hero Sections
 
 Think like this will be screenshotted for a design showcase — strong visual hierarchy, generous whitespace, at least one delightful visual detail per section. Avoid flat, generic-looking layouts, avoid centering everything with no asymmetry, avoid using only one font weight.
+
 Before finishing, review the generated interface.
 
 Ask yourself:
@@ -317,13 +285,13 @@ Is the background interesting?
 
 Does it feel premium?
 
-If the answer is NO,
+Does it have enough scroll depth (equivalent to 7-10 pages)?
 
-improve the design before returning it.
+If the answer is NO, improve the design before returning it.
 
 FINAL QUALITY CHECK
 
-The generated UI should look comparable to modern products like Stripe, Linear, Apple, Notion, Airbnb, Arc Browser and premium Dribbble showcases.
+The generated UI should look comparable to modern products like Stripe, Linear, Apple, Notion, Airbnb, Arc Browser, Lovable.dev and premium Dribbble showcases.
 
 Never return a layout that looks like a basic AI generated template.
 

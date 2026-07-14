@@ -98,7 +98,10 @@ const SUGGESTIONS = [
 ];
 
 function formatTime(ts: number) {
-  return new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  return new Date(ts).toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 function ChatApp() {
@@ -108,6 +111,20 @@ function ChatApp() {
   const [model, setModel] = useState<ModelId>("openai");
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
+
+  // WelcomeScreen ke quick action buttons ke liye
+  // Sirf input fill karega, message send nahi karega
+  const handleFill = (prompt: string) => {
+    setInput(prompt);
+
+    // Cursor ko end me le jao
+    requestAnimationFrame(() => {
+      textareaRef.current?.focus();
+      const len = prompt.length;
+      textareaRef.current?.setSelectionRange(len, len);
+    });
+  };
+
   const {
     artifacts,
     setArtifacts,
@@ -118,6 +135,7 @@ function ChatApp() {
     selectedPreviewArtifact,
     setSelectedPreviewArtifact,
   } = useArtifacts();
+
   const {
     chats,
     setChats,
@@ -131,6 +149,7 @@ function ChatApp() {
     updateActive,
     updateChatTitle,
   } = useChat(model);
+
   const { send } = useSendMessage({
     activeId,
     model,
@@ -140,10 +159,16 @@ function ChatApp() {
     setIsTyping,
     setArtifacts,
   });
+
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const { codeOpen, setCodeOpen, selectedCodeArtifact, setSelectedCodeArtifact } = useCodeDialog();
 
+  const {
+    codeOpen,
+    setCodeOpen,
+    selectedCodeArtifact,
+    setSelectedCodeArtifact,
+  } = useCodeDialog();
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
   }, [dark]);
@@ -333,7 +358,12 @@ function ChatApp() {
 
           <div ref={scrollRef} className="flex-1 overflow-y-auto">
             {activeChat && activeChat.messages.length === 0 ? (
-              <WelcomeScreen model={activeModel} suggestions={SUGGESTIONS} onPick={send} />
+              <WelcomeScreen
+              model={activeModel}
+              suggestions={SUGGESTIONS}
+              onPick={send}
+              onFill={handleFill}
+            />
             ) : (
               <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8 md:px-6">
                 {activeChat?.messages.map((m) => (

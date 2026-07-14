@@ -14,6 +14,11 @@ def dispatch_generation(
     artifact_type = analysis.get("artifact_type")
     technology = analysis.get("technology")
 
+    print("========== DISPATCH ==========")
+    print("Artifact Type:", artifact_type)
+    print("Technology:", technology)
+    print("==============================")
+
     generators = {
         ("api", None): {
             "generator": generate_api_artifact,
@@ -52,10 +57,10 @@ def dispatch_generation(
     )
 
     project = config["generator"](
-    message,
-    analysis,
-    model,
-)
+        prompt=message,
+        requirement_context=requirement_context,
+        model=model,
+    )
     return {
         "project": project,
         "artifact_type": config["artifact_type"],

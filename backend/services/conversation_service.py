@@ -4,6 +4,8 @@ from models.message import Message
 from models.chat import Chat
 from models.artifact import Artifact
 
+import traceback
+
 import json
 from services.title_service import generate_chat_title
 from services.context_service import get_chat_context
@@ -124,8 +126,8 @@ def handle_conversation(
                 model=model,
                 requirement_context=analysis,
             )
-        except Exception as e:
-            print("Generation Error:", e)
+        except Exception:
+            traceback.print_exc()   
             assistant_message = Message(
                 chat_id=chat_id,
                 role="assistant",
