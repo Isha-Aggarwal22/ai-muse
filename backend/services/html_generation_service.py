@@ -80,15 +80,70 @@ Return ONLY valid HTML. Do not explain anything. Do not wrap inside markdown. Ou
 
 def generate_html_artifact(
     prompt: str,
+    requirement_context: dict,
     model: str,
 ):
+
+    import json
 
     final_prompt = f"""
 {HTML_SYSTEM_PROMPT}
 
-User Request:
+========================================
+PRODUCT REQUIREMENT CONTEXT
+========================================
+
+The following JSON was created by another AI whose only responsibility was
+to deeply understand the product.
+
+This context is the PRIMARY source of truth.
+
+Use it to understand:
+
+- Product goal
+- Target users
+- Roles
+- Features
+- Workflows
+- Navigation
+- Screens
+- Business rules
+- Design preferences
+
+Do NOT ignore this context.
+
+If the original user prompt conflicts with this context,
+always prefer the Requirement Context.
+
+Requirement Context:
+
+{json.dumps(requirement_context, indent=2)}
+
+========================================
+ORIGINAL USER REQUEST
+========================================
 
 {prompt}
+
+========================================
+GENERATION RULES
+========================================
+
+Generate a complete, professional HTML interface based on the Requirement Context.
+
+Do NOT invent random pages.
+
+Do NOT invent unnecessary features.
+
+Generate every important page implied by the Requirement Context.
+
+Follow the user flows.
+
+Follow the navigation.
+
+Follow the design preferences.
+
+If multiple user roles exist, prioritize the primary user experience while making the interface logically expandable for other roles.
 """
 
     html = get_response(

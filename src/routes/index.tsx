@@ -11,13 +11,16 @@ import MessageBubble from "@/components/chat/MessageBubble";
 import { cn } from "@/lib/utils";
 import { useChat } from "@/hooks/useChat";
 import { getArtifacts } from "@/api/artifactApi";
-import { getMessages} from "@/api/chat/messageApi";
+import { getMessages } from "@/api/chat/messageApi";
 import { useSendMessage } from "@/hooks/useSendMessage";
 import ChatSidebar from "@/components/chat/ChatSidebar";
 import ChatInput from "@/components/chat/ChatInput";
 import CodeDialog from "@/components/artifacts/CodeDialog";
 import { useCodeDialog } from "@/hooks/useCodeDialog";
+import JSZip from "jszip";
+import FileSaver from "file-saver";
 
+const { saveAs } = FileSaver;
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -49,8 +52,8 @@ interface ModelMeta {
   id: ModelId;
   name: string;
   tagline: string;
-  accent: string; // tailwind classes for badge bg/text
-  ring: string; // ring color class
+  accent: string;
+  ring: string;
   dot: string;
   glyph: string;
 }
@@ -98,7 +101,6 @@ function formatTime(ts: number) {
   return new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
-
 function ChatApp() {
   const [dark, setDark] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -128,31 +130,23 @@ function ChatApp() {
     clearChat,
     updateActive,
     updateChatTitle,
-}=useChat(model);
-const {
-  send,
-} = useSendMessage({
-  activeId,
-  model,
-  updateActive,
-  updateChatTitle,
-  setInput,
-  setIsTyping,
-});
+  } = useChat(model);
+  const { send } = useSendMessage({
+    activeId,
+    model,
+    updateActive,
+    updateChatTitle,
+    setInput,
+    setIsTyping,
+    setArtifacts,
+  });
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const{
-    codeOpen,
-    setCodeOpen,
-    selectedCodeArtifact,
-    setSelectedCodeArtifact,
-    }=useCodeDialog();
-
+  const { codeOpen, setCodeOpen, selectedCodeArtifact, setSelectedCodeArtifact } = useCodeDialog();
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
   }, [dark]);
-
 
   useEffect(() => {
     scrollRef.current?.scrollTo({
@@ -168,7 +162,6 @@ const {
     }
   };
 
-  // Keyboard shortcut: Cmd/Ctrl+K = new chat, Cmd/Ctrl+B = sidebar
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -186,25 +179,19 @@ const {
   }, [model]);
 
   const activeModel = MODELS[model];
-  useEffect(() => {
 
+  useEffect(() => {
     if (!activeId) return;
     const chatId = activeId;
 
     async function loadConversation() {
-  
       try {
-  
         const messages = await getMessages(chatId);
-  
-        const artifacts = messages
-          .filter((m: any) => m.artifact)
-          .map((m: any) => m.artifact);
-  
+        const artifacts = messages.filter((m: any) => m.artifact).map((m: any) => m.artifact);
         setArtifacts(artifacts);
-  
-        setChats(prev =>
-          prev.map(chat =>
+
+        setChats((prev) =>
+          prev.map((chat) =>
             chat.id === chatId
               ? {
                   ...chat,
@@ -219,223 +206,197 @@ const {
               : chat
           )
         );
-  
       } catch (err) {
-  
         console.error(err);
-  
       }
-  
     }
-  
+
     loadConversation();
-  
   }, [activeId]);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-useEffect(() => {
-  const canvas = canvasRef.current;
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
 
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-
-  const particles: { x: number; y: number; vx: number; vy: number; size: number; opacity: number; color: string }[] = [];
-  const colors = ["#6366f1", "#8b5cf6", "#ec4899", "#06b6d4", "#10b981"];
-
-  for (let i = 0; i < 60; i++) {
-    particles.push({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
-      vx: (Math.random() - 0.5) * 0.4,
-      vy: (Math.random() - 0.5) * 0.4,
-      size: Math.random() * 2.5 + 0.5,
-      opacity: Math.random() * 0.5 + 0.1,
-      color: colors[Math.floor(Math.random() * colors.length)],
-    });
-  }
-
-  let animId: number;
-  const animate = () => {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    particles.forEach((p) => {
-      p.x += p.vx;
-      p.y += p.vy;
-      if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
-      if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-      ctx.fillStyle = p.color + Math.floor(p.opacity * 255).toString(16).padStart(2, "0");
-      ctx.fill();
-    });
-    particles.forEach((p1, i) => {
-      particles.slice(i + 1).forEach((p2) => {
-        const dx = p1.x - p2.x;
-        const dy = p1.y - p2.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 120) {
-          ctx.beginPath();
-          ctx.moveTo(p1.x, p1.y);
-          ctx.lineTo(p2.x, p2.y);
-          ctx.strokeStyle = `rgba(139, 92, 246, ${0.15 * (1 - dist / 120)})`;
-          ctx.lineWidth = 0.5;
-          ctx.stroke();
-        }
-      });
-    });
-    animId = requestAnimationFrame(animate);
-  };
-
-  animate();
-
-  const handleResize = () => {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
-  };
-  window.addEventListener("resize", handleResize);
 
-  return () => {
-    cancelAnimationFrame(animId);
-    window.removeEventListener("resize", handleResize);
-  };
-}, []);
+    const particles: { x: number; y: number; vx: number; vy: number; size: number; opacity: number; color: string }[] = [];
+    const colors = ["#6366f1", "#8b5cf6", "#ec4899", "#06b6d4", "#10b981"];
 
-return (
-  <>
-    <canvas ref={canvasRef} className="fixed inset-0 pointer-events-none opacity-40 z-0" />
-    <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl" />
-      <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-indigo-500/10 rounded-full blur-3xl" />
-    </div>
+    for (let i = 0; i < 60; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: (Math.random() - 0.5) * 0.4,
+        size: Math.random() * 2.5 + 0.5,
+        opacity: Math.random() * 0.5 + 0.1,
+        color: colors[Math.floor(Math.random() * colors.length)],
+      });
+    }
 
-    <div className="flex h-screen w-full overflow-hidden bg-background text-foreground">
-    {/* Mobile overlay */}
-    {mobileOpen && (
-      <div
-        className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm md:hidden"
-        onClick={() => setMobileOpen(false)}
-      />
-    )}
+    let animId: number;
+    const animate = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+        if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = p.color + Math.floor(p.opacity * 255).toString(16).padStart(2, "0");
+        ctx.fill();
+      });
+      particles.forEach((p1, i) => {
+        particles.slice(i + 1).forEach((p2) => {
+          const dx = p1.x - p2.x;
+          const dy = p1.y - p2.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 120) {
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.strokeStyle = `rgba(139, 92, 246, ${0.15 * (1 - dist / 120)})`;
+            ctx.lineWidth = 0.5;
+            ctx.stroke();
+          }
+        });
+      });
+      animId = requestAnimationFrame(animate);
+    };
 
-<ChatSidebar
-chats={chats}
-activeId={activeId}
-sidebarOpen={sidebarOpen}
-mobileOpen={mobileOpen}
-setActiveId={setActiveId}
-setModel={setModel}
-setMobileOpen={setMobileOpen}
-setSidebarOpen={setSidebarOpen}
-newChat={newChat}
-renameChat={renameChat}
-artifacts={artifacts}
-removeChat={removeChat}
-setSelectedArtifact={setSelectedPreviewArtifact}
-setPreviewOpen={setPreviewOpen}
-/>
+    animate();
 
-    {/* Main area */}
-    <main className="flex min-w-0 flex-1 flex-col">
-    <WorkspaceHeader
-activeModel={activeModel}
-models={MODELS}
-model={model}
-setModel={setModel}
-dark={dark}
-setDark={setDark}
-activeChat={activeChat}
-clearChat={clearChat}
-setMobileOpen={setMobileOpen}
-/>
+    const handleResize = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    };
+    window.addEventListener("resize", handleResize);
 
-      {/* Messages */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto">
+    return () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []);
 
-
-      {activeChat && activeChat.messages.length === 0 ? (
-        <WelcomeScreen
-  model={activeModel}
-  suggestions={SUGGESTIONS}
-  onPick={send}
-  onFill={setInput}
-/>          ) : (
-          <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8 md:px-6">
-            {activeChat?.messages.map((m) => (
-<div
-  key={m.id}
-  id={`message-${m.id}`}
->
-
-<MessageBubble
-  message={m}
-  models={MODELS}
-  formatTime={formatTime}
-  onSelectOption={(option) => send(option)}
-/>
-
-  {m.role === "assistant" &&
-m.artifact && (
-
-      <ArtifactCard
-      artifact={m.artifact}
-
-        onPreview={() => {
-          setSelectedPreviewArtifact(
-            m.artifact
-        );
-      
-          setPreviewOpen(true);
-      }}
-
-      onCode={() => {
-
-        setSelectedCodeArtifact(
-          m.artifact
-        );
-      
-        setCodeOpen(true);
-      
-      }}
-
-        onCopy={() => {}}
-
-        onExport={() => {}}
-      />
-
-  )}
-
-</div>
-))}
-            {isTyping && <TypingIndicator model={activeModel} />}
-          </div>
-        )}
+  return (
+    <>
+      <canvas ref={canvasRef} className="fixed inset-0 pointer-events-none opacity-40 z-0" />
+      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl" />
+        <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-indigo-500/10 rounded-full blur-3xl" />
       </div>
 
-      <ChatInput
-model={activeModel}
-input={input}
-isTyping={isTyping}
-textareaRef={textareaRef}
-onChange={setInput}
-onSend={() => send(input)}
-onKeyDown={handleKey}
-/>    
-    </main>
-    <PreviewDialog
-open={previewOpen}
-onOpenChange={setPreviewOpen}
-artifact={selectedPreviewArtifact}
-/>
+      <div className="flex h-screen w-full overflow-hidden bg-background text-foreground">
+        {mobileOpen && (
+          <div
+            className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm md:hidden"
+            onClick={() => setMobileOpen(false)}
+          />
+        )}
 
-<CodeDialog
-open={codeOpen}
-onOpenChange={setCodeOpen}
-artifact={selectedCodeArtifact}
-/>
-  </div>
-  </>
-);
+        <ChatSidebar
+          chats={chats}
+          activeId={activeId}
+          sidebarOpen={sidebarOpen}
+          mobileOpen={mobileOpen}
+          setActiveId={setActiveId}
+          setModel={setModel}
+          setMobileOpen={setMobileOpen}
+          setSidebarOpen={setSidebarOpen}
+          newChat={newChat}
+          renameChat={renameChat}
+          artifacts={artifacts}
+          removeChat={removeChat}
+          setSelectedArtifact={setSelectedPreviewArtifact}
+          setPreviewOpen={setPreviewOpen}
+        />
+
+        <main className="flex min-w-0 flex-1 flex-col">
+          <WorkspaceHeader
+            activeModel={activeModel}
+            models={MODELS}
+            model={model}
+            setModel={setModel}
+            dark={dark}
+            setDark={setDark}
+            activeChat={activeChat}
+            clearChat={clearChat}
+            setMobileOpen={setMobileOpen}
+          />
+
+          <div ref={scrollRef} className="flex-1 overflow-y-auto">
+            {activeChat && activeChat.messages.length === 0 ? (
+              <WelcomeScreen model={activeModel} suggestions={SUGGESTIONS} onPick={send} />
+            ) : (
+              <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8 md:px-6">
+                {activeChat?.messages.map((m) => (
+                  <div key={m.id} id={`message-${m.id}`}>
+                    <MessageBubble
+                      message={m}
+                      models={MODELS}
+                      formatTime={formatTime}
+                      onSelectOption={(option) => send(option)}
+                    />
+
+                    {m.role === "assistant" && m.artifact && (
+                      <ArtifactCard
+                        artifact={m.artifact}
+                        onPreview={() => {
+                          setSelectedPreviewArtifact(m.artifact);
+                          setPreviewOpen(true);
+                        }}
+                        onCode={() => {
+                          setSelectedCodeArtifact(m.artifact);
+                          setCodeOpen(true);
+                        }}
+                        onCopy={async () => {
+                          const files = m.artifact.content?.files ?? {};
+                          const text = Object.entries(files)
+                            .map(([name, code]) => `// ${name}\n\n${code}`)
+                            .join("\n\n========================\n\n");
+                          await navigator.clipboard.writeText(text);
+                          alert("Code copied!");
+                        }}
+                        onExport={async () => {
+                          const zip = new JSZip();
+                          const files = m.artifact.content?.files ?? {};
+                          Object.entries(files).forEach(([name, code]) => {
+                            zip.file(name, code as string);
+                          });
+                          const blob = await zip.generateAsync({ type: "blob" });
+                          FileSaver.saveAs(blob, `${m.artifact.title}.zip`);
+                        }}
+                      />
+                    )}
+                  </div>
+                ))}
+                {isTyping && <TypingIndicator model={activeModel} />}
+              </div>
+            )}
+          </div>
+
+          <ChatInput
+            model={activeModel}
+            input={input}
+            isTyping={isTyping}
+            textareaRef={textareaRef}
+            onChange={setInput}
+            onSend={() => send(input)}
+            onKeyDown={handleKey}
+          />
+        </main>
+
+        <PreviewDialog open={previewOpen} onOpenChange={setPreviewOpen} artifact={selectedPreviewArtifact} />
+
+        <CodeDialog open={codeOpen} onOpenChange={setCodeOpen} artifact={selectedCodeArtifact} />
+      </div>
+    </>
+  );
 }

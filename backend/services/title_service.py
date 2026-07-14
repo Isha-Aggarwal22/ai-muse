@@ -1,6 +1,5 @@
 from services.chat_service import get_response
 
-
 def generate_chat_title(message: str, model: str) -> str:
     try:
         prompt = f"""Generate a short chat title (maximum 5 words). Only return the title.

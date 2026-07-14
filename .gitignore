@@ -1,7 +1,30 @@
-.env
+# ==========================
+# Environment
+# ==========================
 
+.env
+.env.*
+
+# ==========================
+# Python
+# ==========================
+
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+
+# Python virtual environments
+venv/
+.venv/
+env/
+
+# ==========================
 # Logs
-logs
+# ==========================
+
+logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
@@ -9,28 +32,53 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
-.output
-.vinxi
-.tanstack/**
-.nitro
+# ==========================
+# Node
+# ==========================
+
+node_modules/
+dist/
+dist-ssr/
+.output/
+.vinxi/
+.tanstack/
+.nitro/
+
+# Temporary frontend projects
+backend/temp_projects/
+
+# Local files
 *.local
 
-# Wrangler / Cloudflare
+# ==========================
+# Cloudflare
+# ==========================
+
 .wrangler/
 .dev.vars
 
-# Editor directories and files
+# ==========================
+# IDE
+# ==========================
+
 .vscode/*
 !.vscode/extensions.json
-.idea
+
+.idea/
+
+# ==========================
+# OS
+# ==========================
+
 .DS_Store
+Thumbs.db
+
+# ==========================
+# Visual Studio
+# ==========================
+
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
-
-backend/temp_projects

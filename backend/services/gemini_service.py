@@ -6,8 +6,6 @@ from app.config.system_prompt import AI_MUSE_SYSTEM_PROMPT
 
 load_dotenv()
 
-print("LOADED KEY:", os.getenv("GEMINI_API_KEY"))
-
 client = genai.Client(
     api_key=os.getenv("GEMINI_API_KEY")
 )
@@ -17,13 +15,15 @@ def get_gemini_response(
     system_prompt: str = None
 ):
 
-    conversation_history = ""   
-    for item in context:
+    conversation_history = ""
 
+    context = context or []
+
+    for item in context:
         conversation_history += (
-        f"{item['role']}: "
-        f"{item['content']}\n"
-    )
+            f"{item['role']}: "
+            f"{item['content']}\n"
+        )
     active_system_prompt = (
     system_prompt
     if system_prompt
@@ -49,7 +49,6 @@ Current User Query:
             "temperature": 0.7
         }
     )
-    print("GEMINI RAW RESPONSE:", response)
-    print("GEMINI TEXT:", response.text)
+    
 
     return response.text

@@ -5,6 +5,7 @@ from services.chat_service import get_response
 
 def generate_api_artifact(
     project_description: str,
+    requirement_context: dict,
     model: str
 ):
 
