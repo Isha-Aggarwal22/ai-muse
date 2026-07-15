@@ -15,15 +15,11 @@ class Message(Base):
         nullable=False
     )
 
-    role = Column(
-        String,
-        nullable=False
-    )
+    role = Column(String, nullable=False)
 
-    content = Column(
-        Text,
-        nullable=False
-    )
+    content = Column(Text, nullable=False)
+
+    token_count = Column(Integer, default=0, nullable=True)
 
     created_at = Column(
         DateTime(timezone=True),

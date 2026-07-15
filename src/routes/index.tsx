@@ -112,6 +112,8 @@ function ChatApp() {
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
 
+  const [totalTokens, setTotalTokens] = useState(0);
+
   // WelcomeScreen ke quick action buttons ke liye
   // Sirf input fill karega, message send nahi karega
   const handleFill = (prompt: string) => {
@@ -209,6 +211,9 @@ function ChatApp() {
     if (!activeId) return;
     const chatId = activeId;
 
+
+    
+
     async function loadConversation() {
       try {
         const messages = await getMessages(chatId);
@@ -238,8 +243,21 @@ function ChatApp() {
 
     loadConversation();
   }, [activeId]);
+  
+    useEffect(() => {
+    if (!activeId) return;
+  
+    fetch(`http://localhost:8000/chats/${activeId}/tokens`)
+      .then((res) => res.json())
+      .then((data) => {
+        setTotalTokens(data.total_tokens || 0);
+      })
+      .catch((err) => console.error("Token fetch error:", err));
+  }, [activeId]);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
+
+
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -341,6 +359,8 @@ function ChatApp() {
           removeChat={removeChat}
           setSelectedArtifact={setSelectedPreviewArtifact}
           setPreviewOpen={setPreviewOpen}
+          totalTokens={totalTokens}
+          estimatedCost={(totalTokens * 0.000002).toFixed(4)}
         />
 
         <main className="flex min-w-0 flex-1 flex-col">

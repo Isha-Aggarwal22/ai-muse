@@ -1,31 +1,33 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
 from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
-from routers.chat_router import router as chat_router
 from sqlalchemy.orm import Session
-from fastapi import Depends
+from sqlalchemy import func as sqlfunc
+
 from database.dependencies import get_db
-from services.conversation_service import (
-    handle_conversation
-)
-from routers.artifact_router import (
-    router as artifact_router
-)
+from models.message import Message
+
+from services.conversation_service import handle_conversation
+
+from routers.chat_router import router as chat_router
+from routers.artifact_router import router as artifact_router
 from routers.preview_router import router as preview_router
 
+
 app = FastAPI()
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
-    
 )
 
 app.include_router(chat_router)
 app.include_router(artifact_router)
 app.include_router(preview_router)
+
 
 class ChatRequest(BaseModel):
     chat_id: int
@@ -41,15 +43,31 @@ def home():
 @app.post("/chat")
 def chat(
     request: ChatRequest,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
 ):
-
     data = handle_conversation(
-    chat_id=request.chat_id,
-    message=request.message,
-    model=request.model,
-    db=db,
+        chat_id=request.chat_id,
+        message=request.message,
+        model=request.model,
+        db=db,
     )
 
-
     return data
+
+
+@app.get("/chats/{chat_id}/tokens")
+def get_token_usage(
+    chat_id: int,
+    db: Session = Depends(get_db),
+):
+    total = (
+        db.query(sqlfunc.sum(Message.token_count))
+        .filter(Message.chat_id == chat_id)
+        .scalar()
+        or 0
+    )
+
+    return {
+        "total_tokens": total,
+        "estimated_cost": round(total * 0.000002, 4),
+    }

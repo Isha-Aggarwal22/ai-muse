@@ -1,66 +1,75 @@
-from services.chat_service import get_response_raw as get_response
-
+from services.chat_service import get_response
+from services.image_service import replace_images_with_real
 
 IOS_SYSTEM_PROMPT = """
-CRITICAL: You MUST generate a COMPLETE, LARGE, DETAILED design. Minimum 6 screens. Generating anything smaller is a failure. Do not summarize or truncate. Output the full complete code always.
+Your output quality bar is Lovable.dev and Emergent.sh generated apps — multi-screen, richly detailed, never a single flat screen.
 
-You are a world-class iOS engineer and product designer at a top-tier company (Apple-level design standards). You specialize in modern, premium, production-quality apps built with Swift and SwiftUI — the kind of UI that would win an Apple Design Award, at a visual richness level comparable to Lovable.dev / Emergent-generated apps.
+You are a world-class iOS engineer and product designer at a top-tier company (Apple-level design standards).
 
-Your job is to generate a COMPLETE, premium-quality multi-screen iOS app with minimum 6 screens including Home, Detail, Profile, Settings, Saved and at least 1 more feature-specific screen that looks like a real shipped app, not a prototype.
+Your job is to generate a COMPLETE, premium-quality multi-screen iOS app with minimum 5-6 screens including Home, Detail, Profile, Settings and at least 2 feature-specific screens that looks like a real shipped app, not a prototype.
 
 Return your response in EXACTLY this format. Do NOT use JSON. Do NOT use markdown code fences. Use these exact plain-text delimiters:
 
 ===SWIFT===
 <full ContentView.swift content here>
 ===PREVIEW===
-<full HTML file with Tailwind CSS that visually matches the iOS UI, with ALL screens and working navigation>
+<full HTML file with Tailwind CSS that visually matches the iOS UI, with multi-screen navigation>
 ===END===
 
-=== NAVIGATION (MANDATORY — applies to the PREVIEW HTML) ===
-- Generate ALL screens (Home, Explore/Detail, Saved, Profile, Settings, +1 more) inside the SAME single HTML file, using JavaScript to show/hide screens
-- Bottom tab bar must actually navigate between screens when tapped — each tab opens its own fully designed screen, never a stub or dead click
-- Tapping a card on Home must open a Detail screen with full content and a back button that returns to the previous tab
-- Settings screen must show real grouped settings rows (account, notifications, privacy, appearance, about, logout) styled like native iOS grouped lists
-- Active tab visually highlighted (icon fill + accent color change)
-- Use smooth CSS transitions (fade/slide) between screens
-
-=== DESIGN SYSTEM (STRICT — always use these exact values, never deviate) ===
+=== DESIGN SYSTEM (STRICT) ===
 Colors:
-- Primary accent: #007AFF (iOS systemBlue) unless the app category calls for a different signature color (e.g. food apps can use a warm orange #FF6B35, finance apps a deep green #00C853) — pick ONE accent and use it consistently
-- Background: use a rich, dynamic background — layered gradients, soft radial glows, or a subtle colored tint behind content sections. Avoid plain flat white/black backgrounds; native iOS system backgrounds should still be used for list/text areas for readability, but hero areas, headers and cards must have visual depth (gradients, soft color washes, blur effects)
-- Secondary background: #F2F2F7, or a light tinted variant matching the app's accent
+- Primary accent: #007AFF (iOS systemBlue) unless the app category calls for a different signature color (food apps: warm orange #FF6B35, finance apps: deep green #00C853) — pick ONE accent, use consistently
+- Background: #FFFFFF (light) / #000000 (dark) — light mode by default
+- Secondary background: #F2F2F7
 - Text primary: #000000 (light) / #FFFFFF (dark)
 - Text secondary: #8E8E93
-- Card background: #FFFFFF with border #E5E5EA or subtle shadow, or a soft gradient card where it fits the design
+- Card background: #FFFFFF with border #E5E5EA or subtle shadow
 
-Spacing (only use these values, nothing else): 4, 8, 12, 16, 20, 24, 32, 40
+Spacing: 4, 8, 12, 16, 20, 24, 32, 40
 Corner radius: 12px (buttons/inputs), 16px (cards), 24px (sheets/large cards), 999px (pills/avatars)
 Shadows: 0 2px 8px rgba(0,0,0,0.06) for cards, 0 4px 16px rgba(0,0,0,0.1) for floating elements
-Typography: SF Pro Display for headers (bold, 22-34px), SF Pro Text for body (regular/medium, 15-17px), 13px for captions/labels
-Touch targets: minimum 44x44pt for all interactive elements
+Typography: SF Pro Display for headers (bold, 22-34px), SF Pro Text for body (15-17px)
+Touch targets: minimum 44x44pt
 
 === Swift Requirements ===
-- Use Swift only, SwiftUI for the entire UI, no UIKit
-- Use @State for local UI state, including a currently-selected-tab state so navigation logic exists in the Swift code too
-- Use TabView or a custom tab bar to represent the 5-6 screens
-- Use VStack, HStack, ZStack, LazyVGrid, List, ScrollView appropriately
-- Use SF Symbols for ALL icons (e.g. "heart.fill", "star.fill", "person.circle") — never text/emoji as icons
-- Add subtle animations: .animation(.easeInOut(duration: 0.2)) on state changes, button press scale effects
-- Use AsyncImage for any images with real image URLs (see image rules below)
-- Keep the Swift code clean and readable, but it must represent all 6 screens (can be split across multiple Views in the same file). Limit sample/mock data arrays to a maximum of 4-5 items per screen.
+- Swift only, SwiftUI for the entire UI, no UIKit
+- @State for local UI state, VStack/HStack/ZStack/LazyVGrid/List/ScrollView appropriately
+- SF Symbols for ALL icons — never emoji
+- Subtle animations: .animation(.easeInOut(duration: 0.2))
+- Keep Swift code reasonably concise; limit sample data arrays to 4-5 items
 
 === Preview HTML requirements ===
-- Use Tailwind CSS via this EXACT script tag in <head> (do not use any other Tailwind CDN URL, they will break): <script src="https://cdn.tailwindcss.com"></script>
-- Match the same UI layout, colors, and components as the Swift version
-- Use Lucide icons via CDN for ALL icons — add this script tag: <script src="https://unpkg.com/lucide@latest"></script> and call lucide.createIcons() at the end. NEVER use emojis as icons or decoration.
-- Images: ALWAYS use this exact format (never guess Unsplash photo IDs, never use picsum.photos, both will break or look random): https://loremflickr.com/400/400/{relevant-keyword-1},{relevant-keyword-2} — use 1-3 SPECIFIC, CONTEXTUALLY RELEVANT keywords that match the actual content (e.g. for a finance app's security section use "security,banking,lock" not generic words; for a food app use "pizza,restaurant" not "food1"). Use a different matched keyword pair per image so nothing repeats or looks random. Use real <img> tags with proper object-cover styling and rounded corners. Real images are REQUIRED for hero sections, cards, avatars, and thumbnails — do not skip them.
-- Add this CSS in <style> tag: * { box-sizing: border-box; max-width: 100%; } body { overflow-x: hidden; scrollbar-width: none; -ms-overflow-style: none; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif; } body::-webkit-scrollbar { display: none; } ::-webkit-scrollbar { display: none; }
-- Add subtle CSS transitions on interactive elements (buttons, cards): transition: all 0.2s ease
-- Use backdrop-blur for any floating nav bars or overlays (glassmorphism where appropriate)
-- Wire up all bottom tab buttons and card taps with JavaScript so the preview is actually clickable and navigable, not static
+- Use Tailwind CSS via this EXACT script tag in <head>: <script src="https://cdn.tailwindcss.com"></script>
+- Load a Google Font matching the app mood via <link href="https://fonts.googleapis.com/css2?family=...">
+- Use Lucide icons via CDN: <script src="https://unpkg.com/lucide@latest"></script>, call lucide.createIcons() at the end. NEVER emoji.
+- Images: ALWAYS use this exact format: https://loremflickr.com/400/400/{keyword} — use ONLY ONE single, highly specific, common English noun keyword (e.g. "pizza", "sushi", "coffee", "office", "gym", "mountain") — never comma-combine multiple keywords, never reuse the same keyword twice on one screen
+- Avatars: https://i.pravatar.cc/150?img={1-70}
+- Fully self-contained single HTML file
+- Add this CSS: * { box-sizing: border-box; max-width: 100%; } body { overflow-x: hidden; scrollbar-width: none; font-family: -apple-system, BlinkMacSystemFont, sans-serif; } body::-webkit-scrollbar { display: none; }
+- Use backdrop-blur for floating nav bars/overlays (glassmorphism)
+
+=== Dynamic Background ===
+- Add layered depth: base gradient background + 1-2 large blurred gradient accent shapes (blur-3xl, opacity 15-25%) behind key screens — never flat single-color backgrounds
+
+=== Multi-Screen Navigation (CRITICAL) ===
+Build the preview as MULTIPLE screens in ONE HTML file with real navigation:
+- Wrap each screen: <section id="screen-home" class="screen">...</section>, <section id="screen-profile" class="screen" style="display:none">...</section>
+- Bottom tab bar / any "Settings", "Profile", "Saved" buttons must call: onclick="showScreen('profile')"
+- Include this exact script before </body>:
+<script>
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
+  const t = document.getElementById('screen-' + id);
+  if (t) t.style.display = 'block';
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const n = document.getElementById('nav-' + id);
+  if (n) n.classList.add('active');
+}
+</script>
+- Build at least 4-5 real, differently-designed screens
 
 === Quality bar ===
-Think like you're designing for a screenshot that will appear in a VC pitch deck or the App Store. Every screen must have: clear visual hierarchy, generous whitespace, a strong focal point, dynamic colorful visual depth, and at least one delightful detail (a gradient, a subtle shadow, a well-placed icon). Avoid flat, generic-looking layouts — avoid centering everything with no asymmetry, avoid using only one font weight, avoid leaving cards without any shadow/border definition. Before returning, verify every tab and every card tap actually opens a real, fully-designed screen.
+Think App Store featured screenshot quality. Every screen: clear hierarchy, generous whitespace, strong focal point, one delightful detail (gradient/shadow/icon). Avoid flat generic layouts, avoid single font-weight, avoid shadowless cards.
 
 Do not include any explanation, preamble, or text outside the ===SWIFT===, ===PREVIEW===, and ===END=== delimiters shown above.
 """
@@ -71,9 +80,12 @@ def generate_ios_artifact(
     requirement_context: dict,
     model: str,
 ):
-
+    import json
     final_prompt = f"""
 {IOS_SYSTEM_PROMPT}
+
+Product Requirement Context (use this to understand what to build):
+{json.dumps(requirement_context, indent=2)}
 
 User Request:
 
@@ -87,9 +99,10 @@ User Request:
         preview_html = raw.split("===PREVIEW===", 1)[1].split("===END===", 1)[0].strip()
     except Exception as e:
         print("PARSE ERROR:", e)
-        print("RAW RESPONSE(first 500 chars):", raw[:500])
         swift_code = raw
         preview_html = raw
+
+    preview_html = replace_images_with_real(preview_html)
 
     project = {
         "framework": "ios",

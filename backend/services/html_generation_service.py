@@ -1,5 +1,7 @@
 from services.chat_service import get_response
 
+from services.image_service import replace_images_with_real
+
 
 HTML_SYSTEM_PROMPT = """
 You are a world-class frontend engineer and award-winning UI/UX designer who has built landing pages for top-tier SaaS companies.
@@ -14,7 +16,8 @@ index.html
 - Inline CSS (inside <style> tag)
 - Inline JavaScript (inside <script> tag)
 - EXCEPTION: You MAY use the Google Fonts CDN link for premium typography (e.g. <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">) — this is required for professional typography, do not skip it
-- No other external libraries, no Bootstrap, no Tailwind, no React, no icon-library CDNs
+- Use Tailwind CSS via this EXACT script tag in <head>: <script src="https://cdn.tailwindcss.com"></script> — do NOT write custom inline CSS classes, use Tailwind utility classes throughout
+- You MAY also use the Google Fonts CDN link for premium typography, no icon-library CDNs
 
 === DESIGN SYSTEM (use these as your baseline, adapt colors to fit the product's category/mood) ===
 - Font: 'Inter', 'Manrope', or 'Plus Jakarta Sans' from Google Fonts — never default system fonts
@@ -25,8 +28,7 @@ index.html
 
 === Images ===
 - Real images ARE allowed and REQUIRED for hero mockups, product screenshots, avatars, and testimonial photos
-- Use these URL formats (always work, no API key needed):
-  - Photos (ALWAYS use this, never guess Unsplash photo IDs — they will break): https://picsum.photos/seed/{descriptive-keyword}/800/600 — use a relevant keyword like "hero1", "product1", "team1", "office1" etc.
+- Photos (ALWAYS use this exact format): https://loremflickr.com/800/600/{keyword} — use ONLY ONE single, highly specific, common English noun keyword (e.g. "pizza", "sushi", "burger", "office", "team", "coffee") — never comma-combine multiple keywords, never use generic placeholder words like "hero1" or "product1"
 - Avatars: https://i.pravatar.cc/150?img={1-70}
 - Use proper object-fit: cover, rounded corners, and subtle shadows on all images
 - Do NOT leave hero sections or feature sections without any visual — flat text-only sections look cheap
@@ -151,6 +153,8 @@ If multiple user roles exist, prioritize the primary user experience while makin
         model,
         []
     )
+
+    html = replace_images_with_real(html)
 
     project = {
 
