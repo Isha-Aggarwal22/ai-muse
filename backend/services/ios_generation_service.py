@@ -68,12 +68,58 @@ function showScreen(id) {
 </script>
 - Build at least 4-5 real, differently-designed screens
 
-=== Quality bar ===
-Think App Store featured screenshot quality. Every screen: clear hierarchy, generous whitespace, strong focal point, one delightful detail (gradient/shadow/icon). Avoid flat generic layouts, avoid single font-weight, avoid shadowless cards.
+
+=== Button/Link Behavior (CRITICAL — this is a UI mockup, not a real app) ===
+- ALL buttons/links that don't map to showScreen() or an in-page anchor must NOT navigate anywhere real. Use <button> tags, or if <a>, set href="javascript:void(0)"
+- Never use real hrefs like href="/", href="#" without a target, or target="_top"/"_parent" — these can break out of the preview
+- Every interactive element should either call showScreen(), scroll to a real in-page section, or visually respond (hover/press) without navigating anywhere
+
+=== Contrast Rule (CRITICAL) ===
+- If a screen's background is dark, ALL text on it MUST use a light color (#F5F5F5 or similar) — set this on the screen's container so all children inherit it
+- Double-check every screen individually: text over images, gradient blobs, colored cards — contrast must always be clearly readable
+
+=== Working Profile/Login Interaction (CRITICAL — make this genuinely functional) ===
+Add a working profile/account feature using a slide-in panel or modal (not just another screen):
+- A "Profile" or "Account" icon/button that toggles a panel open/closed
+- Panel contains: mock avatar + name, 2-3 menu items (e.g. "My Orders", "Settings", "Log Out") — content can be static, but the panel itself must genuinely open/close via JS
+- Use a hidden <div id="profile-panel" class="hidden"> and this exact script:
+<script>
+function toggleProfilePanel() {
+  document.getElementById('profile-panel').classList.toggle('hidden');
+}
+document.addEventListener('click', function(e) {
+  const panel = document.getElementById('profile-panel');
+  const trigger = document.getElementById('profile-trigger');
+  if (panel && !panel.contains(e.target) && trigger && !trigger.contains(e.target)) {
+    panel.classList.add('hidden');
+  }
+});
+</script>
+- The profile trigger element must have id="profile-trigger" and onclick="toggleProfilePanel()"
+- Style the panel as a clean dropdown/slide-in card with backdrop-blur, shadow, smooth transition
+
+
+
+
+==== Quality bar ===
+Before returning, verify:
+✓ At least 4-5 fully different, richly-detailed screens (not variations of one screen)
+✓ Each screen has multiple real content items (e.g. 4-5 restaurant/product cards, not just 1)
+✓ No lorem ipsum or generic placeholders like "Restaurant Name" / "Quick description" — write real, specific names and descriptions relevant to the actual product
+✓ Colorful layered gradient background on every screen
+✓ Real images with contextually correct keywords
+✓ Working profile panel toggle
+✓ Strong visual hierarchy, generous whitespace, at least one delightful visual detail per screen
+
+Ask yourself before finalizing:
+- Would this be featured on the App Store / Play Store as a top app?
+- Does every screen feel complete and richly populated, not empty or sparse?
+- Is there enough content (multiple cards, list items, real data) on each screen?
+
+If the answer to any of these is NO, regenerate that screen with more content and detail before returning your final answer. Do not return a sparse or minimal result.
 
 Do not include any explanation, preamble, or text outside the ===SWIFT===, ===PREVIEW===, and ===END=== delimiters shown above.
 """
-
 
 def generate_ios_artifact(
     prompt: str,
@@ -82,13 +128,14 @@ def generate_ios_artifact(
 ):
     import json
     final_prompt = f"""
+
+
 {IOS_SYSTEM_PROMPT}
 
 Product Requirement Context (use this to understand what to build):
 {json.dumps(requirement_context, indent=2)}
 
 User Request:
-
 {prompt}
 """
 

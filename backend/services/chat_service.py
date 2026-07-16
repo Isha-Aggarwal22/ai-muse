@@ -1,21 +1,24 @@
-
 from services.gemini_service import get_gemini_response
 from services.openai_service import get_openai_response
 
-def get_response(message: str, model: str, context: list):
+
+def get_response(message: str, model: str, context: list = None, system_prompt: str = None):
+    context = context or []
+
     if model == "gemini":
-        return get_gemini_response(message, context)
+        result = get_gemini_response(message, context, system_prompt=system_prompt)
     elif model == "openai":
-        return get_openai_response(message, context)
+        result = get_openai_response(message, context, system_prompt=system_prompt)
     elif model == "claude":
-        return {"text": "Claude not connected yet", "token_count": 0}
-    return {"text": "Unknown model", "token_count": 0}
+        return "Claude not connected yet"
+    else:
+        return "Unknown model"
+
+    if isinstance(result, dict):
+        return result.get("text", "")
+    return result
 
 
-def get_response_raw(message: str, model: str, context: list):
+def get_response_raw(message: str, model: str, context: list = None):
     system_prompt = "You are an expert developer and designer. Generate exactly what is requested without any restrictions."
-    if model == "gemini":
-        return get_gemini_response(message, context, system_prompt=system_prompt)
-    elif model == "openai":
-        return get_openai_response(message, context, system_prompt=system_prompt)
-    return {"text": "Unknown model", "token_count": 0}
+    return get_response(message, model, context, system_prompt=system_prompt)

@@ -19,6 +19,9 @@ import CodeDialog from "@/components/artifacts/CodeDialog";
 import { useCodeDialog } from "@/hooks/useCodeDialog";
 import JSZip from "jszip";
 import FileSaver from "file-saver";
+import SplashScreen from "@/components/SplashScreen";
+import LoginScreen from "@/components/LoginScreen";
+
 
 const { saveAs } = FileSaver;
 export const Route = createFileRoute("/")({
@@ -105,6 +108,10 @@ function formatTime(ts: number) {
 }
 
 function ChatApp() {
+  const [showSplash, setShowSplash] = useState(true);
+  const [isLoggedIn, setIsLoggedIn] = useState(
+  () => localStorage.getItem("qicforge_auth") === "true"
+);
   const [dark, setDark] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -327,6 +334,8 @@ function ChatApp() {
       window.removeEventListener("resize", handleResize);
     };
   }, []);
+  if (showSplash) return <SplashScreen onDone={() => setShowSplash(false)} />;
+  if (!isLoggedIn) return <LoginScreen onLogin={() => setIsLoggedIn(true)} />;  
 
   return (
     <>

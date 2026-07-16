@@ -77,6 +77,38 @@ function showScreen(id) {
 </script>
 - Build at least 4-5 real, differently-designed screens (e.g. Home, Detail, Profile, Settings, Login/Saved) — each with genuinely different layout and content, not copy-pasted structure
 
+=== Working Profile/Login Interaction (CRITICAL — make this genuinely functional) ===
+Add a working profile/account feature using a slide-in panel or modal (not a full page navigation):
+- A "Profile" or "Account" icon/button in the nav bar that, when clicked, toggles a panel open/closed
+- The panel should contain: a mock user avatar + name, 2-3 menu items (e.g. "My Orders", "Settings", "Log Out") — these can be static, but the PANEL ITSELF must genuinely open/close via JS
+- Implementation: use a hidden <div id="profile-panel" class="hidden"> (or style="display:none"), toggle it via a JS function:
+<script>
+function toggleProfilePanel() {
+  const panel = document.getElementById('profile-panel');
+  panel.classList.toggle('hidden');
+}
+document.addEventListener('click', function(e) {
+  const panel = document.getElementById('profile-panel');
+  const trigger = document.getElementById('profile-trigger');
+  if (panel && !panel.contains(e.target) && trigger && !trigger.contains(e.target)) {
+    panel.classList.add('hidden');
+  }
+});
+</script>
+- The profile trigger button must have id="profile-trigger" and call onclick="toggleProfilePanel()"
+- Style the panel as a clean dropdown/slide-in card with backdrop-blur, shadow, and smooth transition (transition: all 0.2s ease)
+- This must be a REAL working toggle, not just a static mockup image
+
+=== Button/Link Behavior (CRITICAL — this is a UI mockup, not a real app) ===
+- ALL buttons and links that don't map to an in-page section (e.g. "Order Now", "Sign Up", "Login", "Download App", footer links) must NOT navigate anywhere. Use <button> tags (not <a href="...">) for these, OR if using <a>, set href="javascript:void(0)"
+- ONLY these navigation behaviors are allowed:
+  1. Anchor links to sections that exist on the SAME page (e.g. <a href="#features"> where <section id="features"> exists) — for smooth-scroll navigation
+  2. The showScreen('id') JS function for multi-screen apps (if applicable)
+- Never use real hrefs like href="/login", href="#", or empty href="" — these cause the button to navigate away from the preview
+- Every interactive element should either scroll to a real in-page section, call showScreen(), or visually respond (hover/press state) without navigating anywhere
+
+
+
 === Quality bar checklist (verify before returning) ===
 ✓ Custom Google Font loaded, not system-ui
 ✓ Colorful layered gradient background, not flat
@@ -92,10 +124,15 @@ Do not include any explanation, preamble, or text outside the ===APP===, ===PREV
 
 def generate_ui_artifact(
     prompt: str,
+    requirement_context: dict,
     model: str,
 ):
+    import json
     final_prompt = f"""
 {UI_SYSTEM_PROMPT}
+
+Product Requirement Context (use this to understand what to build):
+{json.dumps(requirement_context, indent=2)}
 
 User Request:
 {prompt}
