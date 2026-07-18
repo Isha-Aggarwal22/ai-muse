@@ -140,7 +140,7 @@ function ChatApp() {
     updateChatTitle,
   } = useChat(model);
 
-  const { send } = useSendMessage({
+  const { send , stopGenerating} = useSendMessage({
     activeId,
     model,
     updateActive,
@@ -433,6 +433,7 @@ function ChatApp() {
             textareaRef={textareaRef}
             onChange={setInput}
             onSend={() => send(input)}
+            onStop={stopGenerating}
             onKeyDown={handleKey}
           />
         </main>

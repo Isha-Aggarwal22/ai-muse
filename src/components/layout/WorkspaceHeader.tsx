@@ -16,6 +16,7 @@ import {
   
   import { Button } from "@/components/ui/button";
   import { cn } from "@/lib/utils";
+  import { LogOut } from "lucide-react";
   
   interface Props {
     activeModel: any;
@@ -45,6 +46,12 @@ import {
     clearChat,
     setMobileOpen,
   }: Props) {
+    const handleLogout = () => {
+      localStorage.removeItem("access_token");
+      localStorage.removeItem("user");
+    
+      window.location.reload();
+    };
     return (
       <header className="flex h-14 items-center justify-between gap-2 border-b border-border bg-background/60 px-3 backdrop-blur-md md:px-6">
         <div className="flex min-w-0 items-center gap-2">
@@ -166,6 +173,13 @@ import {
               <Moon className="h-4 w-4" />
             )}
           </button>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={handleLogout}
+          >
+            <LogOut className="h-4 w-4" />
+          </Button>
   
         </div>
   

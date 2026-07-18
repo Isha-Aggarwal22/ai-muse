@@ -1,4 +1,4 @@
-import { Send } from "lucide-react";
+import { Send,Square } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { RefObject, KeyboardEvent } from "react";
 
@@ -13,6 +13,7 @@ interface Props {
   input: string;
   isTyping: boolean;
   textareaRef: RefObject<HTMLTextAreaElement | null>;
+  onStop: () => void;
 
   onKeyDown: (e: KeyboardEvent<HTMLTextAreaElement>) => void;
   onChange: (value: string) => void;
@@ -26,6 +27,7 @@ export default function ChatInput({
   textareaRef,
   onChange,
   onSend,
+  onStop,
   onKeyDown,
 }: Props) {
   return (
@@ -79,12 +81,16 @@ export default function ChatInput({
               </span>
 
               <button
-                onClick={onSend}
-                disabled={!input.trim() || isTyping}
+                onClick={isTyping ? onStop : onSend}
+                disabled={!isTyping && !input.trim()}
                 className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm transition-all hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <Send className="h-4 w-4" />
-              </button>
+            >
+                {isTyping ? (
+                    <Square className="h-4 w-4 fill-current" />
+                ) : (
+                    <Send className="h-4 w-4" />
+                )}
+            </button>
             </div>
           </div>
         </div>

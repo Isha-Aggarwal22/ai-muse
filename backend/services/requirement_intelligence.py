@@ -25,6 +25,8 @@ def analyze_requirements(
 
         logger.debug("Requirement intelligence response received")
 
+        if isinstance(response, dict):
+            response = response.get("response", "")
         response = (
             response.replace("```json", "")
                     .replace("```", "")

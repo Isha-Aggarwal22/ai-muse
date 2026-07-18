@@ -56,14 +56,11 @@ def handle_conversation(
 
     # User is answering a previous clarification
     if chat.pending_message and chat.pending_intent:
-        json.loads(chat.pending_intent)
-        message = f"""
-            Original Request:
-            {chat.pending_message}
+        message = (
+            f"Original Request:\n{chat.pending_message}\n\n"
+            f"User Clarification:\n{message}"
+        )
 
-            User Clarification:
-            {message}
-            """
         chat.pending_message = None
         chat.pending_intent = None
         db.commit()
@@ -172,8 +169,9 @@ def handle_conversation(
     assistant_message = Message(
         chat_id=chat_id,
         role="assistant",
-        content=json.dumps(response),
+        content=response if isinstance(response, str) else json.dumps(response)
     )
+
     db.add(assistant_message)
     db.commit()
     db.refresh(assistant_message)
@@ -197,5 +195,9 @@ def handle_conversation(
             "content": project,
         }
 
-    return {"response": response, "artifact": artifact_data, "title": chat.title}
-    
+    return {
+        "response": response,
+        "artifact": artifact_data,
+        "title": chat.title,
+        "model": model,
+    }    
