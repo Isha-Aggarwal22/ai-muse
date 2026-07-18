@@ -1,0 +1,28 @@
+from services.llm_router import llm_router
+
+
+class AIService:
+    """
+    Handles AI-specific orchestration.
+    ConversationService should not directly communicate
+    with language models.
+    """
+
+    def generate(
+        self,
+        model: str,
+        message: str,
+        context=None,
+        system_prompt=None,
+    ):
+        context = context or []
+
+        return llm_router.generate(
+            model=model,
+            message=message,
+            context=context,
+            system_prompt=system_prompt,
+        )
+
+
+ai_service = AIService()

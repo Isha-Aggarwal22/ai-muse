@@ -11,6 +11,13 @@ router = APIRouter(
 @router.post("/start")
 def preview(request: PreviewRequest):
 
-    return start_preview(
-        request.model_dump()
-    )
+    try:
+        return start_preview(request.model_dump())
+
+    except Exception as e:
+        logger.exception("Preview failed")
+
+        raise HTTPException(
+            status_code=500,
+            detail=str(e),
+        )

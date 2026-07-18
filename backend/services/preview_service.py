@@ -44,3 +44,10 @@ def start_preview(project: dict):
         "project_id": result["project_id"],
         "previewUrl": f"http://127.0.0.1:{port}",
     }
+
+def stop_preview(project_id: str):
+
+    process = running_projects.pop(project_id, None)
+
+    if process:
+        process.terminate()

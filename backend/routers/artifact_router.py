@@ -1,8 +1,7 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-
+from services.artifact_service import save_artifact
 from database.dependencies import get_db
-from models.artifact import Artifact
 from schemas.artifacts_schema import (
   ArtifactCreate,
    ArtifactResponse
@@ -21,18 +20,14 @@ def create_artifact(
     db: Session = Depends(get_db)
 ):
 
-    new_artifact = Artifact(
+    return save_artifact(
+        db=db,
         chat_id=artifact.chat_id,
-        type=artifact.type,
+        message_id=None,
+        artifact_type=artifact.type,
         title=artifact.title,
-        content=artifact.content
+        content=artifact.content,
     )
-
-    db.add(new_artifact)
-    db.commit()
-    db.refresh(new_artifact)
-
-    return new_artifact
 
 @router.get(
     "/chat/{chat_id}",
@@ -43,10 +38,7 @@ def get_artifacts(
     db: Session = Depends(get_db)
 ):
 
-    return (
-        db.query(Artifact)
-        .filter(
-            Artifact.chat_id == chat_id
-        )
-        .all()
-    )
+    return get_chat_artifacts(
+    db,
+    chat_id,
+)

@@ -3,11 +3,10 @@ import json
 from prompts.requirement_intelligence_prompt import (
     REQUIREMENT_INTELLIGENCE_PROMPT,
 )
-
+import logging
+logger = logging.getLogger(__name__)
 from schemas.requirement_schema import REQUIREMENT_CONTEXT
-
-from services.chat_service import get_response
-
+from services.ai_service import ai_service
 
 def analyze_requirements(
     message: str,
@@ -17,15 +16,14 @@ def analyze_requirements(
 
     try:
 
-        response = get_response(
-            message=message,
-            model=model,
-            context=context,
-            system_prompt=REQUIREMENT_INTELLIGENCE_PROMPT,
-        )
+        response = ai_service.generate(
+        model=model,
+        message=message,
+        context=context,
+        system_prompt=REQUIREMENT_INTELLIGENCE_PROMPT,
+    )
 
-        print("REQUIREMENT INTELLIGENCE RAW RESPONSE:")
-        print(response)
+        logger.debug("Requirement intelligence response received")
 
         response = (
             response.replace("```json", "")
@@ -33,12 +31,20 @@ def analyze_requirements(
                     .strip()
         )
 
+        start = response.find("{")
+        end = response.rfind("}")
+
+        if start == -1 or end == -1:
+            raise ValueError("No valid JSON found")
+
+        response = response[start:end + 1]
+
         requirement = json.loads(response)
 
         return requirement
 
     except Exception as e:
 
-        print("Requirement Intelligence Error:", e)
+        logger.exception("Requirement analysis failed")
 
         return REQUIREMENT_CONTEXT.copy()

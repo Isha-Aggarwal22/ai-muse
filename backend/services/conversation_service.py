@@ -3,17 +3,22 @@ from sqlalchemy.orm import Session
 from models.message import Message
 from models.chat import Chat
 from models.artifact import Artifact
+import logging
 
-import traceback
+logger = logging.getLogger(__name__)
 
 import json
 from services.title_service import generate_chat_title
 from services.context_service import get_chat_context
-from services.chat_service import get_response
 from services.artifact_service import save_artifact
 from services.generation_dispatcher import dispatch_generation
 from services.requirement_orchestrator import (
     build_requirement_context,
+)
+from services.ai_service import ai_service
+from core.constants import (
+    AI_MODEL_UNAVAILABLE,
+    ARTIFACT_FAILED,
 )
 
 
@@ -51,8 +56,7 @@ def handle_conversation(
 
     # User is answering a previous clarification
     if chat.pending_message and chat.pending_intent:
-        previous_analysis = json.loads(chat.pending_intent)
-        print(previous_analysis)
+        json.loads(chat.pending_intent)
         message = f"""
             Original Request:
             {chat.pending_message}
@@ -72,7 +76,7 @@ def handle_conversation(
             context=context,
         )
     except Exception as e:
-        print("Analyzer Error:", e)
+        logger.exception("Requirement analysis failed")
         response = "⚠️ The selected AI model is currently unavailable. Please try again in a moment or switch to another model."
         assistant_message = Message(
             chat_id=chat_id,
@@ -87,7 +91,12 @@ def handle_conversation(
             "title": chat.title,
         }
 
-    print("REQUEST ANALYSIS:", analysis)
+    logger.info(
+    "Intent=%s Artifact=%s",
+    analysis.get("intent"),
+    analysis.get("artifact_type"),
+)
+
 
     if analysis["clarification_required"]:
         chat.pending_message = message
@@ -127,7 +136,7 @@ def handle_conversation(
                 requirement_context=analysis,
             )
         except Exception:
-            traceback.print_exc()   
+            logger.exception("Artifact generation failed")
             assistant_message = Message(
                 chat_id=chat_id,
                 role="assistant",
@@ -147,10 +156,17 @@ def handle_conversation(
 
     else:
         try:
-            response = get_response(message, model, context)
-        except Exception as e:
-            print("Chat Error:", e)
-            response = "⚠️ The selected AI model is currently unavailable. Please try again later."
+            response = ai_service.generate(
+                model=model,
+                message=message,
+                context=context,
+            )
+        except Exception:
+            logger.exception("AI generation failed")
+            response = (
+                "⚠️ The selected AI model is currently unavailable. "
+                "Please try again later."
+            )
 
     # Save Assistant Response
     assistant_message = Message(
