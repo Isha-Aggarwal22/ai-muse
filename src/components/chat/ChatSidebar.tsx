@@ -20,12 +20,14 @@ type ChatSidebarProps = {
     setModel: any
     setMobileOpen: (value: boolean) => void
     setSidebarOpen: (value: any) => void
-  
+
     newChat: () => void
     renameChat: (id: number, title: string) => void
     removeChat: (id: number) => void
     setSelectedArtifact: any
     setPreviewOpen: any
+    totalTokens: number;
+    estimatedCost: string;
   }
   export default function ChatSidebar({
     chats,
@@ -42,6 +44,8 @@ type ChatSidebarProps = {
     removeChat,
     setSelectedArtifact,
     setPreviewOpen,
+    totalTokens,
+    estimatedCost,
   }: ChatSidebarProps)  {
     return (
 
@@ -173,6 +177,36 @@ className="text-muted-foreground hover:text-red-500"
 
     </div>
 
+  </div>
+)}
+{sidebarOpen && (
+  <div className="border-t border-sidebar-border mt-3 pt-3 px-3 pb-4">
+    <p className="text-xs font-medium uppercase tracking-wider text-sidebar-foreground/50 mb-3">
+      Token Usage
+    </p>
+    <div className="rounded-xl bg-sidebar-accent/30 p-3 space-y-2">
+      <div className="flex justify-between items-center">
+        <span className="text-xs text-sidebar-foreground/60">Total Tokens</span>
+        <span className="text-xs font-semibold text-sidebar-foreground">
+          {totalTokens.toLocaleString()}
+        </span>
+      </div>
+      <div className="flex justify-between items-center">
+        <span className="text-xs text-sidebar-foreground/60">Est. Cost</span>
+        <span className="text-xs font-semibold text-green-500">
+          ${estimatedCost}
+        </span>
+      </div>
+      <div className="mt-1 h-1.5 rounded-full bg-sidebar-accent overflow-hidden">
+        <div
+          className="h-full bg-gradient-to-r from-purple-500 to-pink-500 rounded-full transition-all duration-500"
+          style={{ width: `${Math.min((totalTokens / 100000) * 100, 100)}%` }}
+        />
+      </div>
+      <p className="text-[10px] text-sidebar-foreground/40 text-right">
+        {totalTokens.toLocaleString()} / 100,000
+      </p>
+    </div>
   </div>
 )}
     </aside>

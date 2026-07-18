@@ -90,6 +90,92 @@ Determine:
 - User Flows
 
 ==========================
+STEP 3.5 — Determine Generation Target
+==========================
+
+In addition to understanding the product, determine what type of software artifact the next AI should generate.
+
+Return the following fields:
+
+artifact_type
+
+Possible values:
+- ui
+- api
+
+technology
+
+Possible values:
+- react
+- html
+- android
+- ios
+
+platform
+
+Possible values:
+- web
+- android
+- ios
+- backend
+
+project_type
+
+Possible values:
+- website
+- landing_page
+- dashboard
+- mobile_application
+- api
+
+Infer these values from the user's request.
+
+Examples:
+
+User: Build an iOS food delivery app
+
+artifact_type = ui
+technology = ios
+platform = ios
+project_type = mobile_application
+
+--------------------------
+
+User: Build an Android ecommerce app
+
+artifact_type = ui
+technology = android
+platform = android
+project_type = mobile_application
+
+--------------------------
+
+User: Build a company website
+
+artifact_type = ui
+technology = html
+platform = web
+project_type = website
+
+--------------------------
+
+User: Build a React admin dashboard
+
+artifact_type = ui
+technology = react
+platform = web
+project_type = dashboard
+
+--------------------------
+
+User: Design a REST API
+
+artifact_type = api
+technology = api
+platform = backend
+project_type = api
+
+==========================
 STEP 4 — Gap Analysis
 ==========================
 
@@ -133,6 +219,87 @@ Prefer realistic software over feature-rich software.
 Think in terms of complete products, not individual screens.
 
 ----------------------------------------
+GENERATION ROUTING RULES
+----------------------------------------
+
+Always determine the intended generation target.
+
+If the user explicitly requests:
+
+- iOS
+- iPhone
+- Swift
+- SwiftUI
+
+Return
+
+artifact_type = "ui"
+technology = "ios"
+platform = "ios"
+project_type = "mobile_application"
+
+----------------------------------------
+
+If the user requests:
+
+- Android
+- Kotlin
+- Jetpack Compose
+
+Return
+
+artifact_type = "ui"
+technology = "android"
+platform = "android"
+project_type = "mobile_application"
+
+----------------------------------------
+
+If the user requests:
+
+- Website
+- Landing Page
+- Portfolio
+- Company Website
+
+Return
+
+artifact_type = "ui"
+technology = "html"
+platform = "web"
+
+----------------------------------------
+
+If the user requests:
+
+- React
+- Dashboard
+- Web App
+
+Return
+
+artifact_type = "ui"
+technology = "react"
+platform = "web"
+
+----------------------------------------
+
+If the user requests:
+
+- REST API
+- Backend
+- Express API
+- FastAPI
+- Django API
+
+Return
+
+artifact_type = "api"
+technology = "api"
+platform = "backend"
+
+
+----------------------------------------
 CLARIFICATION RULES
 ----------------------------------------
 
@@ -169,9 +336,16 @@ Do NOT output markdown.
 ----------------------------------------
 OUTPUT SCHEMA
 ----------------------------------------
-
 {
   "intent": "generation",
+
+  "artifact_type": "",
+
+  "technology": "",
+
+  "platform": "",
+
+  "project_type": "",
 
   "product": {
     "name": "",

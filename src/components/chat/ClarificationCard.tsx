@@ -47,17 +47,17 @@ export default function ClarificationCard({ question, type = "text", options, on
         {type === "text" && (options as string[]).map((opt, i) => (
           <button
             key={i}
-            onClick={() => onSelect(opt)}
+            onClick={() => onSelect(typeof opt === 'string' ? opt : (opt as any).label)}
             className="flex items-center gap-3 rounded-lg border px-4 py-2.5 text-left text-sm hover:bg-accent transition-colors"
           >
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-muted text-xs font-semibold">
               {i + 1}
             </span>
-            {opt}
+            {typeof opt === 'string' ? opt : (opt as any).label}
           </button>
         ))}
-
+        
       </div>
     </div>
   );
-}
+}``

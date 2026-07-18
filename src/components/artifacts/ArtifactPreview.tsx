@@ -1,3 +1,23 @@
+function injectNavigationBlock(html: string) {
+  const blockScript = `
+    <script>
+      document.addEventListener('click', function(e) {
+        const link = e.target.closest('a, button');
+        if (!link) return;
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        const href = link.getAttribute('href') || '';
+        if (href.startsWith('#')) {
+          const target = document.getElementById(href.slice(1));
+          if (target) target.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, true);
+    </script>
+  `;
+  return html.includes("</body>") ? html.replace("</body>", blockScript + "</body>") : html + blockScript;
+}
+
 type Props = {
   artifact: any;
 };
@@ -36,7 +56,7 @@ export default function ArtifactPreview({
 
   {artifact.content?.files?.["preview.html"] ? (
     <iframe
-      srcDoc={artifact.content.files["preview.html"]}
+      srcDoc={injectNavigationBlock(artifact.content.files["preview.html"])}
       className="w-full h-full border-0"
                 style={{scrollbarWidth: 'none', overflow: 'hidden'}}
       sandbox="allow-scripts allow-same-origin"
@@ -65,7 +85,7 @@ export default function ArtifactPreview({
           <div className="flex-1 rounded-[2rem] overflow-hidden">
             {artifact.content?.files?.["preview.html"] ? (
               <iframe
-                srcDoc={artifact.content.files["preview.html"]}
+                srcDoc={injectNavigationBlock(artifact.content.files["preview.html"])}
                 className="w-full h-full border-0"
                 style={{scrollbarWidth: 'none'}}
                 sandbox="allow-scripts"
@@ -85,7 +105,7 @@ export default function ArtifactPreview({
     return (
       <div className="h-full w-full">
         <iframe
-          srcDoc={artifact.content?.files?.["index.html"] ?? ""}
+          srcDoc={injectNavigationBlock(artifact.content?.files?.["index.html"] ?? "")}
           className="w-full h-full border-0"
           sandbox="allow-scripts allow-same-origin"
           title="HTML Preview"
@@ -98,9 +118,9 @@ export default function ArtifactPreview({
     return (
       <div className="h-full w-full">
         <iframe
-          srcDoc={artifact.content?.files?.["preview.html"] ?? ""}
+          srcDoc={injectNavigationBlock(artifact.content?.files?.["preview.html"] ?? "")}
           className="w-full h-full border-0"
-          sandbox="allow-scripts allow-same_origin"
+          sandbox="allow-scripts allow-same-origin"
           title="React Preview"
         />
       </div>

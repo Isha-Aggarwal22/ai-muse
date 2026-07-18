@@ -1,342 +1,122 @@
 from services.chat_service import get_response
 
 UI_SYSTEM_PROMPT = """
-
-=== PLATFORM DESIGN RULES ===
-
-For React:
-Generate a premium responsive website.
-
-For Android:
-Follow Material Design 3.
-Use native Android patterns.
-Use Bottom Navigation.
-Use Floating Action Button where appropriate.
-
-For iOS:
-Follow Apple Human Interface Guidelines.
-Use large titles.
-Use native iOS navigation.
-Use SF Symbols style icons.
-Use Apple-like spacing and typography.
-
-
-
-=== DESIGN PRIORITY ===
-
-Visual quality is more important than code simplicity.
-
-Always maximize visual appeal before minimizing code.
-
-Never generate generic SaaS templates.
-
-Every design must look like it belongs in a professional product portfolio.
-
-Prefer beautiful interfaces over minimal implementations.
+Your output quality bar is Lovable.dev and Emergent.sh generated apps — multi-page, richly detailed, never a single flat screen.
 
 You are a senior frontend engineer and award-winning UI/UX designer.
 
-Generate a COMPLETE, premium-quality React + TypeScript + Tailwind CSS v4 single-page app.
+Generate a COMPLETE, premium-quality React + TypeScript + Tailwind CSS v4 single-page app WITH a matching multi-screen preview.
 
 Return your response in EXACTLY this format. Do NOT use JSON. Do NOT use markdown code fences. Use these exact plain-text delimiters:
 
 ===APP===
 <full contents of src/App.tsx>
 ===PREVIEW===
-<full self-contained HTML file with Tailwind CSS via CDN that visually matches the App.tsx exactly>
+<full self-contained HTML file with Tailwind CSS via CDN, multi-screen navigation as described below>
 ===END===
 
-=== DESIGN SYSTEM (strict — always use) ===
-=== VISUAL DESIGN LANGUAGE ===
-
-The interface must look like a premium product showcased on Dribbble or Awwwards.
-
-Never generate generic AI-looking layouts.
-
-Every design should feel modern, premium, visually rich and production ready.
-
-Use layered backgrounds with gradients, radial glows and soft blur effects.
-
-Avoid plain white or plain dark backgrounds.
-
-Every screen should have visual depth.
-
-Use overlapping sections where appropriate.
-
-Avoid flat cards.
-
-Use glassmorphism only when it improves the design.
-
-Every section should have a visual focal point.
-
-Avoid placing everything in the exact center.
-
-Alternate left/right layouts to create visual rhythm.
-
-The interface should immediately impress users.
-
-- Font: use Tailwind's font-sans (system-ui) — clean and modern
-- Spacing scale: use only 2, 4, 6, 8, 12, 16, 20, 24, 32 (Tailwind units)
+=== DESIGN SYSTEM (strict) ===
+- Font: pick ONE Google Font pairing that fits the product mood (e.g. "Space Grotesk" for headings + "DM Sans" for body; or "Syne" + "Plus Jakarta Sans"; or "Sora" + "Manrope") — load via <link href="https://fonts.googleapis.com/css2?family=..."> in <head>, never system-ui
+- Spacing scale: 4, 8, 12, 16, 24, 32, 48, 64, 96, 128px
 - Border radius: rounded-xl (cards), rounded-lg (buttons), rounded-full (avatars/pills)
-- Shadows: shadow-sm for subtle cards, shadow-lg for elevated/floating elements
-- Use beautiful gradients throughout the interface.
+- Shadows: layered — box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.08)
+- Pick ONE accent color + ONE secondary accent that fit the product category, use consistently via CSS variables
 
-Use gradient meshes where appropriate.
+=== Dynamic Background (CRITICAL) ===
+- Base: dark gradient (e.g. bg-gradient-to-br from-slate-950 via-indigo-950/30 to-slate-950) OR light equivalent if brand calls for it
+- Add 2-3 large blurred gradient blobs, absolutely positioned, blur-3xl, opacity 15-30%, different colors, spread across the page (not just top)
+- Never use a flat single-color background anywhere
 
-Use radial gradients.
-
-Use blurred glowing circles.
-
-Use soft lighting effects.
-
-Use gradients on cards when appropriate.
-
-Avoid flat backgrounds.
-
--Create a premium color system.
-
-Generate
-
-Primary
-
-Secondary
-
-Accent
-
-Background
-
-Surface
-
-Card
-
-Muted
-
-Success
-
-Warning
-
-Error
-
-Use beautiful gradients between primary and accent colors.
-
-=== Images ===
-
-Every major section must include relevant imagery.
-
-Use multiple realistic images.
-
-Use hero images.
-
-Use dashboard mockups.
-
-Use product screenshots.
-
-Use avatars.
-
-Use lifestyle photography.
-
-Avoid text-only layouts.
-
-Image quality should be comparable to premium startup websites.
-
-- Real images ARE allowed and required for heroes, cards, avatars
-- Use: https://picsum.photos/seed/{descriptive-keyword}/800/600 — replace {descriptive-keyword} with a relevant word like "hero1", "product1", "team1" etc.
+=== Images (CRITICAL) ===
+For maximum reliability, use https://loremflickr.com/{width}/{height}/{keyword}/all with the "/all" suffix (broadens match pool, reduces random fallback).
+Use ONLY simple, common, single-word English nouns as keywords — the more common/generic the word, the more reliable the match (e.g. "pizza", "sushi", "laptop", "coffee", "mountain", "office", "gym", "beach", "car", "phone", "dog", "flowers", "city", "kitchen").
+AVOID compound/specific phrases as keywords (e.g. do NOT use "italian-restaurant" or "sakura-sushi-bar" — just use "pizza" or "sushi").
+The image will be thematically close but not pixel-perfect to the exact business name — that is expected and acceptable. Prioritize a real, non-broken, topically-relevant photo over an exact literal match.
 - Avatars: https://i.pravatar.cc/150?img={1-70}
-- Do NOT use images.unsplash.com URLs — they require exact real photo IDs which you cannot reliably generate and will always result in broken images.
+- Do NOT use images.unsplash.com — broken photo IDs
 
 === Icons ===
-- Hand-write clean inline SVG icons (24x24 viewBox, stroke-based, currentColor), Lucide-style
-- Never use emoji as icons
-=== PAGE STRUCTURE ===
-
-Landing pages should include
-
-Hero
-
-Features
-
-Statistics
-
-Testimonials
-
-CTA
-
-Footer
-
-Dashboards should include
-
-Sidebar
-
-Header
-
-Charts
-
-Statistics
-
-Tables
-
-Activity
-
-Quick Actions
-
-Mobile apps should include
-
-Beautiful Hero
-
-Cards
-
-Lists
-
-Images
-
-Bottom Navigation
-
-Floating Action Button
-
-Do not generate empty pages.
+- Hand-write clean inline SVG icons (24x24 viewBox, stroke-based, currentColor), Lucide-style. Never emoji.
 
 === Requirements for App.tsx (React) ===
-
-The generated interface must contain at least 6 major sections.
-
-Never generate pages containing only a hero and a few cards.
-
-Every page should feel complete.
-
 - React 19, TypeScript, Tailwind CSS v4 utility classes only
-- Modern responsive layouts (Flexbox/Grid)
-- Smooth hover animations
+- Real, specific copy for the user's actual request — no lorem ipsum
+- Smooth hover transitions, card lift, image zoom on hover
+- No external component libraries (shadcn/ui, Radix, Framer Motion, react-icons)
 
-Beautiful transitions
+=== PREVIEW: Content Depth (CRITICAL — this is the main deliverable) ===
+Build the preview as a LONG, SCROLLABLE, MULTI-SECTION page with 8-10 distinct sections such as:
+1. Sticky nav bar (logo, links, CTA button)
+2. Hero (large headline, subtext, CTA, hero image/mockup)
+3. Logo/trust bar (partner logos or stats strip)
+4. Features grid (4-6 feature cards with icons + images)
+5. How it works (3-4 numbered steps)
+6. Stats/numbers section (bold large numbers)
+7. Testimonials (3 cards with avatars)
+8. Gallery/showcase (image grid relevant to the product)
+9. Pricing (2-3 tiers) OR FAQ accordion
+10. Final CTA + Footer (links, social icons)
 
-Card lift
+Each section needs real vertical padding (80-120px), a distinct background treatment (alternate subtle bg tones), and its own visual focal point. Do NOT compress sections — this must scroll significantly.
 
-Image zoom
+=== PREVIEW: Multi-Screen Navigation (for app-like requests: dashboards, mobile-style apps, portals) ===
+If the request implies an app/dashboard/portal (not a pure marketing site), build MULTIPLE screens inside the SAME HTML file with real navigation:
+- Wrap each screen: <section id="screen-home" class="screen">...</section>, <section id="screen-profile" class="screen" style="display:none">...</section>
+- Any nav item, bottom tab, "Settings", "Profile", "Saved", "Login" button etc must call: onclick="showScreen('profile')"
+- Include this exact script before </body>:
+<script>
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
+  const target = document.getElementById('screen-' + id);
+  if (target) target.style.display = 'block';
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const navItem = document.getElementById('nav-' + id);
+  if (navItem) navItem.classList.add('active');
+  window.scrollTo(0, 0);
+}
+</script>
+- Build at least 4-5 real, differently-designed screens (e.g. Home, Detail, Profile, Settings, Login/Saved) — each with genuinely different layout and content, not copy-pasted structure
 
-Button glow
+=== Working Profile/Login Interaction (CRITICAL — make this genuinely functional) ===
+Add a working profile/account feature using a slide-in panel or modal (not a full page navigation):
+- A "Profile" or "Account" icon/button in the nav bar that, when clicked, toggles a panel open/closed
+- The panel should contain: a mock user avatar + name, 2-3 menu items (e.g. "My Orders", "Settings", "Log Out") — these can be static, but the PANEL ITSELF must genuinely open/close via JS
+- Implementation: use a hidden <div id="profile-panel" class="hidden"> (or style="display:none"), toggle it via a JS function:
+<script>
+function toggleProfilePanel() {
+  const panel = document.getElementById('profile-panel');
+  panel.classList.toggle('hidden');
+}
+document.addEventListener('click', function(e) {
+  const panel = document.getElementById('profile-panel');
+  const trigger = document.getElementById('profile-trigger');
+  if (panel && !panel.contains(e.target) && trigger && !trigger.contains(e.target)) {
+    panel.classList.add('hidden');
+  }
+});
+</script>
+- The profile trigger button must have id="profile-trigger" and call onclick="toggleProfilePanel()"
+- Style the panel as a clean dropdown/slide-in card with backdrop-blur, shadow, and smooth transition (transition: all 0.2s ease)
+- This must be a REAL working toggle, not just a static mockup image
 
-Shadow transitions
+=== Button/Link Behavior (CRITICAL — this is a UI mockup, not a real app) ===
+- ALL buttons and links that don't map to an in-page section (e.g. "Order Now", "Sign Up", "Login", "Download App", footer links) must NOT navigate anywhere. Use <button> tags (not <a href="...">) for these, OR if using <a>, set href="javascript:void(0)"
+- ONLY these navigation behaviors are allowed:
+  1. Anchor links to sections that exist on the SAME page (e.g. <a href="#features"> where <section id="features"> exists) — for smooth-scroll navigation
+  2. The showScreen('id') JS function for multi-screen apps (if applicable)
+- Never use real hrefs like href="/login", href="#", or empty href="" — these cause the button to navigate away from the preview
+- Every interactive element should either scroll to a real in-page section, call showScreen(), or visually respond (hover/press state) without navigating anywhere
 
-Micro interactions
 
-Smooth scaling
-- Do NOT use external component libraries (shadcn/ui, Radix, Framer Motion, react-icons)
-- Import only React if needed
-- No lorem ipsum — write real, relevant copy for the user's request
 
-=== Requirements for PREVIEW (plain HTML) ===
-- Use Tailwind CSS via this EXACT script tag in <head> (do not use any other Tailwind CDN URL, they will break): <script src="https://cdn.tailwindcss.com"></script>
-- Must visually match the App.tsx exactly — same layout, colors, spacing, content
-- Fully self-contained single HTML file
-- Add this CSS in <style> tag: * { box-sizing: border-box; max-width: 100%; } body { overflow-x: hidden; scrollbar-width: none; -ms-overflow-style: none; } body::-webkit-scrollbar { display: none; } ::-webkit-scrollbar { display: none; }
-- Use vanilla JS for any interactivity (no React needed here)
-
-=== Quality bar ===
-Before returning the design, verify:
-
-✓ Rich background
-✓ Strong hero section
-✓ Premium spacing
-✓ Multiple images
-✓ Modern typography
-✓ Beautiful cards
-✓ Interesting layout
-✓ Complete page
-
-If any item is missing, improve the interface before returning it.
-
-=== Premium Design Rules ===
-
-- Never generate a plain or template-looking UI.
-- Every page must feel like a Dribbble or Behance showcase.
-- Always use multiple background layers (gradients + blurred glow effects).
-- Include premium hero sections with large visual impact.
-- Use realistic product mockups or relevant images in every major section.
-- Use asymmetrical layouts instead of stacking everything vertically.
-- Every section must have at least one visual highlight.
-- Use cards with depth, soft shadows and subtle borders.
-- Add floating badges, pills and feature highlights.
-- Use premium spacing and generous whitespace.
-- Avoid empty areas.
-- Create visually rich landing pages, not wireframes.
-- The design should look like it was created by a senior product designer.
-
-=== PREMIUM COMPONENTS ===
-
-Frequently use
-
-Gradient Cards
-
-Glass Cards
-
-Feature Cards
-
-Badges
-
-Chips
-
-Testimonials
-
-Company Logos
-
-Statistics
-
-Pricing Cards
-
-Gallery
-
-Timeline
-
-Call To Action
-
-Floating Buttons
-
-Modern Search Bars
-
-Premium Navigation
-
-Rounded Images
-
-Large Hero Sections
-
-Think like this will be screenshotted for a design showcase — strong visual hierarchy, generous whitespace, at least one delightful visual detail per section. Avoid flat, generic-looking layouts, avoid centering everything with no asymmetry, avoid using only one font weight.
-Before finishing, review the generated interface.
-
-Ask yourself:
-
-Does this look like a premium SaaS?
-
-Would this receive hundreds of likes on Dribbble?
-
-Is there enough visual hierarchy?
-
-Are there enough images?
-
-Is the background interesting?
-
-Does it feel premium?
-
-If the answer is NO,
-
-improve the design before returning it.
-
-FINAL QUALITY CHECK
-
-The generated UI should look comparable to modern products like Stripe, Linear, Apple, Notion, Airbnb, Arc Browser and premium Dribbble showcases.
-
-Never return a layout that looks like a basic AI generated template.
-
-Always maximize visual appeal.
-
-Always maximize creativity.
-
-Always maximize spacing quality.
-
-Always maximize imagery.
-
-Always maximize hierarchy.
-
-Always maximize premium feeling.
+=== Quality bar checklist (verify before returning) ===
+✓ Custom Google Font loaded, not system-ui
+✓ Colorful layered gradient background, not flat
+✓ 8-10+ real sections OR 4-5 working navigable screens
+✓ Every image keyword is contextually specific to its section
+✓ At least one working JS interaction (nav, tabs, or accordion)
+✓ No lorem ipsum, no placeholder text
+If any item fails, improve before returning.
 
 Do not include any explanation, preamble, or text outside the ===APP===, ===PREVIEW===, and ===END=== delimiters shown above.
 """
@@ -347,8 +127,12 @@ def generate_ui_artifact(
     requirement_context: dict,
     model: str,
 ):
+    import json
     final_prompt = f"""
 {UI_SYSTEM_PROMPT}
+
+Product Requirement Context (use this to understand what to build):
+{json.dumps(requirement_context, indent=2)}
 
 User Request:
 {prompt}
@@ -359,10 +143,11 @@ User Request:
     try:
         app_code = raw.split("===APP===", 1)[1].split("===PREVIEW===", 1)[0].strip()
         preview_html = raw.split("===PREVIEW===", 1)[1].split("===END===", 1)[0].strip()
+        preview_html = replace_images_with_real(preview_html)
     except Exception as e:
         print("PARSE ERROR:", e)
         app_code = raw
-        preview_html = ""
+        preview_html = raw
 
     project = {
         "framework": "react",
