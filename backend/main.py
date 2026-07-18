@@ -12,9 +12,10 @@ from services.conversation_service import handle_conversation
 from routers.chat_router import router as chat_router
 from routers.artifact_router import router as artifact_router
 from routers.preview_router import router as preview_router
-
+from routers.auth_router import router as auth_router
 
 app = FastAPI()
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -24,6 +25,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(auth_router)
 app.include_router(chat_router)
 app.include_router(artifact_router)
 app.include_router(preview_router)

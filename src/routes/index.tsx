@@ -22,6 +22,8 @@ import LoginScreen from "@/components/LoginScreen";
 import type { ModelId } from "@/types/model";
 import { MODELS } from "@/constants/models";
 import { API_BASE_URL } from "@/config/api";
+import { getCurrentUser } from "@/lib/authApi";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -66,12 +68,30 @@ function formatTime(ts: number) {
 function ChatApp() {
   const [showSplash, setShowSplash] = useState(true);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    async function initializeApp() {
+      const token = localStorage.getItem("access_token");
   
-    setIsLoggedIn(
-      localStorage.getItem("qicforge_auth") === "true"
-    );
+      if (!token) {
+        setIsLoggedIn(false);
+        setShowSplash(false);
+        return;
+      }
+  
+      try {
+        await getCurrentUser();
+        setIsLoggedIn(true);
+      } catch {
+        localStorage.removeItem("access_token");
+        localStorage.removeItem("user");
+        setIsLoggedIn(false);
+      } finally {
+        setShowSplash(false);
+      }
+    }
+  
+    initializeApp();
   }, []);
   const [dark, setDark] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -297,7 +317,9 @@ function ChatApp() {
       window.removeEventListener("resize", handleResize);
     };
   }, []);
-  if (showSplash) return <SplashScreen onDone={() => setShowSplash(false)} />;
+  if (showSplash) {
+    return <SplashScreen onDone={() => {}} />;
+  }
   if (!isLoggedIn) return <LoginScreen onLogin={() => setIsLoggedIn(true)} />;  
 
   return (
