@@ -79,17 +79,34 @@ def normalize_preview_html(value: str, product_name: str, kind: str = "site") ->
     # Requirement analysis is an internal control-plane artifact. If a model
     # mistakenly turns it into UI, fail closed rather than exposing it to the
     # user in the iframe.
-    if any(
-        marker in lower
-        for marker in (
-            "requirement context",
-            "updated requirement context",
-            "approved requirement context",
-            "private product design brief",
-        )
+    # Remove accidentally leaked internal requirement context instead of
+    # discarding the entire preview.
+    for marker in (
+        "Updated Requirement Context",
+        "Approved Requirement Context",
+        "Private Product Design Brief",
     ):
-        return _fallback_preview(product_name, kind)
-    if "<html" not in lower and "<body" not in lower and "<section" not in lower and "<div" not in lower:
+        pattern = rf".*?{re.escape(marker)}.*?(?=<!doctype|<html)"
+        value = re.sub(pattern, "", value, flags=re.I | re.S)
+
+    lower = value.lower()
+    # Mobile previews often omit <html> but still contain valid UI.
+    if kind in ("android", "ios"):
+        if re.search(r"<(main|section|div|article|nav)", lower, flags=re.I):
+            value = (
+                '<!doctype html><html lang="en"><head>'
+                '<meta charset="utf-8">'
+                '<meta name="viewport" content="width=device-width,initial-scale=1">'
+                '</head><body>'
+                + value +
+                "</body></html>"
+            )
+            return value
+    if not re.search(
+        r"<(html|body|main|section|div|article|nav)",
+        lower,
+        flags=re.I,
+    ):
         return _fallback_preview(product_name, kind)
     if "<html" in lower:
         start = lower.find("<html")

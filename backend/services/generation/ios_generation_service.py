@@ -149,7 +149,7 @@ User Request:
         swift_code, preview_html = "", ""
 
     swift_code = safe_code(swift_code, "// Generation did not return Swift source.")
-    preview_html = normalize_preview_html(preview_html, display_prompt, kind="app")
+    preview_html = normalize_preview_html(preview_html, display_prompt, kind="ios")
     preview_html = replace_images_with_real(preview_html, domain_image_hint(requirement_context, display_prompt))
 
     project = {
