@@ -1,5 +1,3 @@
-API = "api"
-
 UI = "ui"
 
 HTML = "html"

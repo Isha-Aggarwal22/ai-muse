@@ -4,6 +4,7 @@ from models.message import Message
 from models.chat import Chat
 from models.artifact import Artifact
 import logging
+import re
 
 logger = logging.getLogger(__name__)
 
@@ -20,7 +21,7 @@ from core.constants import (
     AI_MODEL_UNAVAILABLE,
     ARTIFACT_FAILED,
 )
-
+from services.intent_service import detect_intent
 
 def handle_conversation(
     chat_id: int,
@@ -65,28 +66,33 @@ def handle_conversation(
         chat.pending_intent = None
         db.commit()
         context = get_chat_context(db, chat_id)
+    intent = detect_intent(
+    message=message,
+    model=model,
+)
+    if intent == "generation":
 
-    try:
-        analysis = build_requirement_context(
-            message=message,
-            model=model,
-            context=context,
-        )
-    except Exception as e:
-        logger.exception("Requirement analysis failed")
-        response = "⚠️ The selected AI model is currently unavailable. Please try again in a moment or switch to another model."
-        assistant_message = Message(
-            chat_id=chat_id,
-            role="assistant",
-            content=json.dumps(response),
-            model=model,
-        )
-        db.add(assistant_message)
-        db.commit()
-        return {
-            "response": response,
-            "artifact": None,
-            "title": chat.title,
+        try:
+            analysis = build_requirement_context(
+                message=message,
+                model=model,
+                context=context,
+            )
+
+        except Exception:
+            logger.exception("Requirement analysis failed")
+
+            return {
+                "response": "⚠️ Unable to understand your software requirements.",
+                "artifact": None,
+                "title": chat.title,
+            }
+
+    else:
+
+        analysis = {
+            "intent": "chat",
+            "clarification_required": False,
         }
 
     logger.info(
@@ -96,7 +102,7 @@ def handle_conversation(
 )
 
 
-    if analysis["clarification_required"]:
+    if analysis.get("clarification_required"):
         chat.pending_message = message
         chat.pending_intent = json.dumps(analysis)
         db.commit()
@@ -126,7 +132,7 @@ def handle_conversation(
     project = None
     artifact_type = None
 
-    if analysis["intent"] == "generation":
+    if analysis.get("intent") == "generation":
         try:
             generation = dispatch_generation(
                 analysis=analysis,

@@ -1,4 +1,3 @@
-from services.api_generation_service import generate_api_artifact
 from services.ui_generation_service import generate_ui_artifact
 from services.html_generation_service import generate_html_artifact
 from services.android_generation_service import generate_android_artifact
@@ -23,12 +22,6 @@ def dispatch_generation(
 )
 
     generators = {
-        ("api", None): {
-            "generator": generate_api_artifact,
-            "artifact_type": "api_design",
-            "response": "✅ API generated successfully.\n\nOpen the artifact from the sidebar."
-        },
-
         ("ui", "react"): {
             "generator": generate_ui_artifact,
             "artifact_type": "ui_design",

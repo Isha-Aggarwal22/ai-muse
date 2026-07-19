@@ -14,12 +14,7 @@ def dispatch_generation(
     technology = analysis.get("technology")
 
     generators = {
-        ("api", None): {
-            "generator": generate_api_artifact,
-            "artifact_type": "api_design",
-            "response": "✅ API generated successfully.\n\nOpen the artifact from the sidebar."
-        },
-        ("ui", "react"): {
+         ("ui", "react"): {
             "generator": generate_ui_artifact,
             "artifact_type": "ui_design",
             "response": "✅ React UI generated successfully.\n\nOpen the artifact from the sidebar to preview."

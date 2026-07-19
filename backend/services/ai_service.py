@@ -9,20 +9,26 @@ class AIService:
     """
 
     def generate(
-        self,
-        model: str,
-        message: str,
-        context=None,
-        system_prompt=None,
-    ):
+    self,
+    model: str,
+    message: str,
+    context=None,
+    system_prompt=None,
+):
+
         context = context or []
 
-        return llm_router.generate(
+        response = llm_router.generate(
             model=model,
             message=message,
             context=context,
             system_prompt=system_prompt,
         )
+
+        if isinstance(response, dict):
+            return response.get("text", "")
+
+        return response
 
 
 ai_service = AIService()

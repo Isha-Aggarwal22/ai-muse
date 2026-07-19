@@ -55,23 +55,29 @@ export function FormattedContent({
 
   return (
     <div
-      className="
-        prose
-        prose-sm
-        dark:prose-invert
-        max-w-none
-        prose-headings:font-semibold
-        prose-headings:text-foreground
-        prose-p:text-foreground
-        prose-li:text-foreground
-        prose-strong:text-foreground
-        prose-code:text-foreground
-        prose-pre:bg-muted
-        prose-pre:border
-        prose-pre:border-border
-        prose-table:w-full
-      "
-    >
+  className="
+    prose
+    prose-sm
+    dark:prose-invert
+    max-w-none
+
+    prose-table:table-auto
+    prose-table:border-collapse
+    prose-table:w-full
+
+    prose-th:border
+    prose-th:px-3
+    prose-th:py-2
+    prose-th:bg-muted
+    prose-th:text-left
+
+    prose-td:border
+    prose-td:px-3
+    prose-td:py-2
+
+    prose-pre:overflow-x-auto
+  "
+>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeHighlight]}

@@ -36,17 +36,24 @@ def analyze_requirements(
         start = response.find("{")
         end = response.rfind("}")
 
-        if start == -1 or end == -1:
-            raise ValueError("No valid JSON found")
+        # JSON mila
+        if start != -1 and end != -1:
+            try:
+                response = response[start:end + 1]
+                return json.loads(response)
+            except json.JSONDecodeError:
+                logger.exception("Invalid JSON returned by LLM")
 
-        response = response[start:end + 1]
+        # JSON nahi mila -> Normal Chat
+        logger.warning("Requirement intelligence returned non-JSON response")
 
-        requirement = json.loads(response)
-
-        return requirement
+        return {
+            "intent": "chat",
+            "clarification_required": False,
+        }
 
     except Exception as e:
 
-        logger.exception("Requirement analysis failed")
+        logger.error(response)
 
         return REQUIREMENT_CONTEXT.copy()
