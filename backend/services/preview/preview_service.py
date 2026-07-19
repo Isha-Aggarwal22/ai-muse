@@ -1,7 +1,7 @@
-from services.project_builder import build_project
-from services.process_manager import start_vite
-from services.html_server import start_html_server
-from services.port_service import get_free_port
+from services.preview.project_builder import build_project
+from services.preview.process_manager import start_vite
+from services.preview.html_server import start_html_server
+from services.preview.port_service import get_free_port
 
 import time
 

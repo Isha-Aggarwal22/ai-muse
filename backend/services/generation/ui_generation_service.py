@@ -1,4 +1,7 @@
 from services.chat_service import get_response
+from services.image_service import replace_images_with_real
+from services.generation.domain_design_brief import build_domain_design_brief, domain_image_hint, user_facing_request
+from services.generation.preview_contract import extract_sections, normalize_preview_html, safe_react_code
 
 UI_SYSTEM_PROMPT = """
 Your output quality bar is Lovable.dev and Emergent.sh generated apps — multi-page, richly detailed, never a single flat screen.
@@ -60,6 +63,7 @@ Build the preview as a LONG, SCROLLABLE, MULTI-SECTION page with 8-10 distinct s
 Each section needs real vertical padding (80-120px), a distinct background treatment (alternate subtle bg tones), and its own visual focal point. Do NOT compress sections — this must scroll significantly.
 
 === PREVIEW: Multi-Screen Navigation (for app-like requests: dashboards, mobile-style apps, portals) ===
+For management systems and other operational products, this is mandatory: create an application shell, not a marketing landing page. Use the private product brief's required modules as the sidebar/bottom navigation and make each module visibly functional with realistic domain records, statuses, actions, and details.
 If the request implies an app/dashboard/portal (not a pure marketing site), build MULTIPLE screens inside the SAME HTML file with real navigation:
 - Wrap each screen: <section id="screen-home" class="screen">...</section>, <section id="screen-profile" class="screen" style="display:none">...</section>
 - Any nav item, bottom tab, "Settings", "Profile", "Saved", "Login" button etc must call: onclick="showScreen('profile')"
@@ -127,27 +131,29 @@ def generate_ui_artifact(
     requirement_context: dict,
     model: str,
 ):
-    import json
+    display_prompt = user_facing_request(prompt)
+    design_brief = build_domain_design_brief(requirement_context, display_prompt)
     final_prompt = f"""
 {UI_SYSTEM_PROMPT}
 
-Product Requirement Context (use this to understand what to build):
-{json.dumps(requirement_context, indent=2)}
+{design_brief}
 
 User Request:
-{prompt}
+{display_prompt}
 """
 
     raw = get_response(final_prompt, model, [])
 
     try:
-        app_code = raw.split("===APP===", 1)[1].split("===PREVIEW===", 1)[0].strip()
-        preview_html = raw.split("===PREVIEW===", 1)[1].split("===END===", 1)[0].strip()
-        preview_html = replace_images_with_real(preview_html)
-    except Exception as e:
-        print("PARSE ERROR:", e)
-        app_code = raw
-        preview_html = raw
+        app_code, preview_html = extract_sections(raw, "===APP===")
+    except ValueError:
+        # Do not ever persist model prose into an artifact. A valid fallback is
+        # preferable to a broken or raw-code preview.
+        app_code, preview_html = "", ""
+
+    app_code = safe_react_code(app_code)
+    preview_html = normalize_preview_html(preview_html, display_prompt, kind="app")
+    preview_html = replace_images_with_real(preview_html, domain_image_hint(requirement_context, display_prompt))
 
     project = {
         "framework": "react",

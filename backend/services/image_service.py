@@ -26,12 +26,18 @@ def search_image(keyword: str) -> str:
     return url
 
 
-def replace_images_with_real(html: str) -> str:
+def replace_images_with_real(html: str, domain_image_hint: str = "") -> str:
     pattern = r"https://loremflickr\.com/\d+/\d+/([a-zA-Z0-9,\-]+)(?:/all)?"
+    generic_keywords = {
+        "office", "team", "laptop", "workspace", "meeting", "business",
+        "technology", "computer", "abstract", "startup", "saas",
+    }
 
     def replacer(match):
         keywords = match.group(1).split(",")
         keyword = keywords[0]
+        if domain_image_hint and keyword.lower() in generic_keywords:
+            keyword = domain_image_hint
         return search_image(keyword)
 
     return re.sub(pattern, replacer, html)

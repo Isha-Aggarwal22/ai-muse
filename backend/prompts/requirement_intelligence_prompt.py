@@ -25,6 +25,10 @@ The output of this stage will later be used by another AI to design the interfac
 
 Your job is to maximize product understanding.
 
+The context is consumed directly by the generation service. Be concrete and
+domain-specific: "appointment scheduling with doctors and patients" is useful;
+"dashboard with cards" is not.
+
 ----------------------------------------
 REASONING WORKFLOW
 ----------------------------------------
@@ -177,6 +181,11 @@ ask clarification.
 
 Otherwise continue.
 
+When a previous requirement context is included in the user message, treat it
+as an approved product brief. Merge the user's latest answer into it, preserve
+all confirmed decisions, and return a COMPLETE context. Do not ask the same
+question again.
+
 ==========================
 STEP 5 — Produce Final JSON
 ==========================
@@ -286,6 +295,40 @@ Ask clarification ONLY if the missing information would significantly change:
 - business logic
 
 Never ask clarification for common assumptions.
+Do NOT ask clarification if the missing information can be safely inferred.
+
+Examples:
+
+User: Build a restaurant website.
+→ Do NOT ask for color/theme.
+
+User: Build a portfolio website.
+→ Do NOT ask for pages.
+
+User: Build an ecommerce website.
+→ Ask only if the type of ecommerce (B2B/B2C/Single Vendor/Multi Vendor) changes the product.
+
+Ask at most ONE clarification question at a time.
+
+Every clarification MUST be decision-oriented and include 4-10 concise,
+clickable string options whenever reasonable. Options must be mutually useful
+answers, not vague examples and not design preferences.
+
+For an underspecified app request, clarify the product/domain first:
+- "Create an Android app" -> ask app type with options such as E-commerce,
+  Hospital Management, Food Delivery, School Management, Banking, Fitness,
+  Travel, Portfolio, Social Media, Other.
+- "Create a dashboard" -> ask dashboard type with options such as Admin,
+  Analytics, CRM, Hospital, School, Finance, HR, Operations.
+
+For an ecommerce request where the model matters, ask business model with
+options: B2C Store, B2B Wholesale, Single-brand Store, Marketplace, Digital
+Products, Subscription Commerce.
+
+For a request that already specifies a domain and product type, infer standard
+roles and workflows and do NOT ask a cosmetic question. Ask only the next
+decision that materially changes the product: business model, primary user,
+role/permission model, or a critical workflow.
 
 ----------------------------------------
 OUTPUT RULES
@@ -329,6 +372,12 @@ OUTPUT SCHEMA
     "description": ""
   },
 
+  "application_type": "",
+
+  "core_modules": [],
+
+  "functional_requirements": [],
+
   "target_users": [],
 
   "roles": [],
@@ -368,11 +417,13 @@ OUTPUT SCHEMA
 
   "assumptions": [],
 
-  "missing_information": [],
+  "missing_requirements": [],
 
   "clarification_required": false,
 
   "clarification_question": "",
+
+  "clarification_topic": "",
 
   "clarification_options": [],
 

@@ -1,7 +1,7 @@
 from typing import Callable, Dict, List, Optional
 
-from services.gemini_service import get_gemini_response
-from services.openai_service import get_openai_response
+from services.llm.gemini_service import get_gemini_response
+from services.llm.openai_service import get_openai_response
 
 
 class LLMRouter:

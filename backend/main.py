@@ -3,11 +3,11 @@ from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from sqlalchemy import func as sqlfunc
-
+from routers.document_router import router as document_router
 from database.dependencies import get_db
 from models.message import Message
 
-from services.conversation_service import handle_conversation
+from services.conversation.conversation_service import handle_conversation
 
 from routers.chat_router import router as chat_router
 from routers.artifact_router import router as artifact_router
@@ -29,6 +29,7 @@ app.include_router(auth_router)
 app.include_router(chat_router)
 app.include_router(artifact_router)
 app.include_router(preview_router)
+app.include_router(document_router)
 
 
 class ChatRequest(BaseModel):

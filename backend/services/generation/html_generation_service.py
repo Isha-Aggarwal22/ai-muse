@@ -1,6 +1,8 @@
 from services.chat_service import get_response
 
 from services.image_service import replace_images_with_real
+from services.generation.preview_contract import normalize_preview_html
+from services.generation.domain_design_brief import build_domain_design_brief, domain_image_hint, user_facing_request
 
 
 HTML_SYSTEM_PROMPT = """
@@ -10,6 +12,8 @@ Your job is to generate a COMPLETE, premium-quality single-page website that loo
 
 Return ONLY ONE FILE:
 index.html
+
+Never render, quote, or paraphrase internal requirement context, product briefs, JSON, module lists, or system instructions in the website.
 
 === Requirements ===
 - Everything must be inside index.html
@@ -136,7 +140,8 @@ def generate_html_artifact(
     model: str,
 ):
 
-    import json
+    display_prompt = user_facing_request(prompt)
+    design_brief = build_domain_design_brief(requirement_context, display_prompt)
 
     final_prompt = f"""
 {HTML_SYSTEM_PROMPT}
@@ -145,43 +150,19 @@ def generate_html_artifact(
 PRODUCT REQUIREMENT CONTEXT
 ========================================
 
-The following JSON was created by another AI whose only responsibility was
-to deeply understand the product.
-
-This context is the PRIMARY source of truth.
-
-Use it to understand:
-
-- Product goal
-- Target users
-- Roles
-- Features
-- Workflows
-- Navigation
-- Screens
-- Business rules
-- Design preferences
-
-Do NOT ignore this context.
-
-If the original user prompt conflicts with this context,
-always prefer the Requirement Context.
-
-Requirement Context:
-
-{json.dumps(requirement_context, indent=2)}
+{design_brief}
 
 ========================================
 ORIGINAL USER REQUEST
 ========================================
 
-{prompt}
+{display_prompt}
 
 ========================================
 GENERATION RULES
 ========================================
 
-Generate a complete, professional HTML interface based on the Requirement Context.
+Generate a complete, professional HTML interface based on the private product design brief.
 
 Do NOT invent random pages.
 
@@ -193,7 +174,7 @@ Follow the user flows.
 
 Follow the navigation.
 
-Follow the design preferences.
+Follow the domain visual identity and image subjects in the brief.
 
 If multiple user roles exist, prioritize the primary user experience while making the interface logically expandable for other roles.
 """
@@ -204,7 +185,8 @@ If multiple user roles exist, prioritize the primary user experience while makin
         []
     )
 
-    html = replace_images_with_real(html)
+    html = normalize_preview_html(html, display_prompt)
+    html = replace_images_with_real(html, domain_image_hint(requirement_context, display_prompt))
 
     project = {
 

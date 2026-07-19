@@ -1,4 +1,4 @@
-from services.llm_router import llm_router
+from services.llm.llm_router import llm_router
 
 
 class AIService:

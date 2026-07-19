@@ -1,7 +1,7 @@
-from services.ui_generation_service import generate_ui_artifact
-from services.html_generation_service import generate_html_artifact
-from services.android_generation_service import generate_android_artifact
-from services.ios_generation_service import generate_ios_artifact
+from services.generation.ui_generation_service import generate_ui_artifact
+from services.generation.html_generation_service import generate_html_artifact
+from services.generation.android_generation_service import generate_android_artifact
+from services.generation.ios_generation_service import generate_ios_artifact
 import logging
 
 logger = logging.getLogger(__name__)

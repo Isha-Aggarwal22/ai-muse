@@ -1,5 +1,7 @@
 from services.chat_service import get_response
 from services.image_service import replace_images_with_real
+from services.generation.domain_design_brief import build_domain_design_brief, domain_image_hint, user_facing_request
+from services.generation.preview_contract import extract_sections, normalize_preview_html, safe_code
 
 IOS_SYSTEM_PROMPT = """
 Your output quality bar is Lovable.dev and Emergent.sh generated apps — multi-screen, richly detailed, never a single flat screen.
@@ -126,30 +128,29 @@ def generate_ios_artifact(
     requirement_context: dict,
     model: str,
 ):
-    import json
+    display_prompt = user_facing_request(prompt)
+    design_brief = build_domain_design_brief(requirement_context, display_prompt)
     final_prompt = f"""
 
 
 {IOS_SYSTEM_PROMPT}
 
-Product Requirement Context (use this to understand what to build):
-{json.dumps(requirement_context, indent=2)}
+{design_brief}
 
 User Request:
-{prompt}
+{display_prompt}
 """
 
     raw = get_response(final_prompt, model, [])
 
     try:
-        swift_code = raw.split("===SWIFT===", 1)[1].split("===PREVIEW===", 1)[0].strip()
-        preview_html = raw.split("===PREVIEW===", 1)[1].split("===END===", 1)[0].strip()
-    except Exception as e:
-        print("PARSE ERROR:", e)
-        swift_code = raw
-        preview_html = raw
+        swift_code, preview_html = extract_sections(raw, "===SWIFT===")
+    except ValueError:
+        swift_code, preview_html = "", ""
 
-    preview_html = replace_images_with_real(preview_html)
+    swift_code = safe_code(swift_code, "// Generation did not return Swift source.")
+    preview_html = normalize_preview_html(preview_html, display_prompt, kind="ios")
+    preview_html = replace_images_with_real(preview_html, domain_image_hint(requirement_context, display_prompt))
 
     project = {
         "framework": "ios",

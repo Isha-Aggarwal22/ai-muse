@@ -5,23 +5,24 @@ from models.chat import Chat
 from models.artifact import Artifact
 import logging
 import re
+from services.rag.rag_service import build_prompt
 
 logger = logging.getLogger(__name__)
 
 import json
-from services.title_service import generate_chat_title
-from services.context_service import get_chat_context
+from services.conversation.title_service import generate_chat_title
+from services.conversation.context_service import get_chat_context
 from services.artifact_service import save_artifact
-from services.generation_dispatcher import dispatch_generation
-from services.requirement_orchestrator import (
+from services.generation.generation_dispatcher import dispatch_generation
+from services.requirements.requirement_orchestrator import (
     build_requirement_context,
 )
-from services.ai_service import ai_service
+from services.llm.ai_service import ai_service
 from core.constants import (
     AI_MODEL_UNAVAILABLE,
     ARTIFACT_FAILED,
 )
-from services.intent_service import detect_intent
+from services.requirements.intent_service import detect_intent
 
 def handle_conversation(
     chat_id: int,
@@ -55,21 +56,34 @@ def handle_conversation(
     # Load Context
     context = get_chat_context(db, chat_id)
 
-    # User is answering a previous clarification
-    if chat.pending_message and chat.pending_intent:
+    # A selected clarification option is a continuation of the same product
+    # brief, not a new chat message. Preserve the prior analysis so the
+    # requirement engine can merge the decision instead of starting over.
+    prior_requirement_context = None
+    is_clarification_reply = bool(chat.pending_message and chat.pending_intent)
+    if is_clarification_reply:
+        try:
+            prior_requirement_context = json.loads(chat.pending_intent)
+        except (TypeError, json.JSONDecodeError):
+            logger.warning("Stored requirement context could not be decoded")
+
+        original_message = chat.pending_message
         message = (
-            f"Original Request:\n{chat.pending_message}\n\n"
-            f"User Clarification:\n{message}"
+            f"Original Request:\n{original_message}\n\n"
+            f"Approved Requirement Context:\n{json.dumps(prior_requirement_context or {}, indent=2)}\n\n"
+            f"User Clarification / Selected Option:\n{message}\n\n"
+            "Update the approved requirement context with this decision. "
+            "Return a complete, generation-ready requirement context."
         )
 
         chat.pending_message = None
         chat.pending_intent = None
         db.commit()
         context = get_chat_context(db, chat_id)
-    intent = detect_intent(
-    message=message,
-    model=model,
-)
+    intent = "generation" if is_clarification_reply else detect_intent(
+        message=message,
+        model=model,
+    )
     if intent == "generation":
 
         try:
@@ -161,12 +175,18 @@ def handle_conversation(
         response = generation["response"]
 
     else:
-        try:
+        try:          
+            rag_system_prompt = build_prompt(
+                chat_id=chat_id,
+                question=message,
+            )
             response = ai_service.generate(
                 model=model,
                 message=message,
                 context=context,
+                system_prompt=rag_system_prompt,
             )
+        
         except Exception:
             logger.exception("AI generation failed")
             response = (
@@ -210,4 +230,4 @@ def handle_conversation(
         "artifact": artifact_data,
         "title": chat.title,
         "model": model,
-    }    
+    }
