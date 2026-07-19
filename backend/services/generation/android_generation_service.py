@@ -1,5 +1,7 @@
 from services.chat_service import get_response
 from services.image_service import replace_images_with_real
+from services.generation.domain_design_brief import build_domain_design_brief, domain_image_hint, user_facing_request
+from services.generation.preview_contract import extract_sections, normalize_preview_html, safe_code
 
 ANDROID_SYSTEM_PROMPT = """
 Your output quality bar is Lovable.dev and Emergent.sh generated apps — multi-screen, richly detailed, never a single flat screen.
@@ -80,29 +82,28 @@ def generate_android_artifact(
     requirement_context: dict,
     model: str,
 ):
-    import json
+    display_prompt = user_facing_request(prompt)
+    design_brief = build_domain_design_brief(requirement_context, display_prompt)
     final_prompt = f"""
 {ANDROID_SYSTEM_PROMPT}
 
-Product Requirement Context (use this to understand what to build):
-{json.dumps(requirement_context, indent=2)}
+{design_brief}
 
 User Request:
 
-{prompt}
+{display_prompt}
 """
 
     raw = get_response(final_prompt, model, [])
 
     try:
-        kotlin_code = raw.split("===KOTLIN===", 1)[1].split("===PREVIEW===", 1)[0].strip()
-        preview_html = raw.split("===PREVIEW===", 1)[1].split("===END===", 1)[0].strip()
-    except Exception as e:
-        print("PARSE ERROR:", e)
-        kotlin_code = raw
-        preview_html = raw
+        kotlin_code, preview_html = extract_sections(raw, "===KOTLIN===")
+    except ValueError:
+        kotlin_code, preview_html = "", ""
 
-    preview_html = replace_images_with_real(preview_html)
+    kotlin_code = safe_code(kotlin_code, "// Generation did not return Kotlin source.")
+    preview_html = normalize_preview_html(preview_html, display_prompt, kind="app")
+    preview_html = replace_images_with_real(preview_html, domain_image_hint(requirement_context, display_prompt))
 
     project = {
         "framework": "android",

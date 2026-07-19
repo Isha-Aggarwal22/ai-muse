@@ -2,6 +2,12 @@ REQUIREMENT_CONTEXT = {
 
     "intent": "chat",
 
+    "artifact_type": "ui",
+    "technology": "react",
+    "platform": "web",
+    "project_type": "website",
+    "application_type": "",
+
     "product": {
         "name": "",
         "domain": "",
@@ -11,6 +17,9 @@ REQUIREMENT_CONTEXT = {
     },
 
     "target_users": [],
+
+    "core_modules": [],
+    "functional_requirements": [],
 
     "roles": [],
 
@@ -53,6 +62,8 @@ REQUIREMENT_CONTEXT = {
     "clarification_required": False,
 
     "clarification_question": "",
+
+    "clarification_topic": "",
 
     "clarification_options": [],
 

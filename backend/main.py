@@ -7,7 +7,7 @@ from sqlalchemy import func as sqlfunc
 from database.dependencies import get_db
 from models.message import Message
 
-from services.conversation_service import handle_conversation
+from services.conversation.conversation_service import handle_conversation
 
 from routers.chat_router import router as chat_router
 from routers.artifact_router import router as artifact_router

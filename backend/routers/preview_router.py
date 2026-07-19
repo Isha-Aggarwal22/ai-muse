@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from services.preview_service import start_preview
+from services.preview.preview_service import start_preview
 from schemas.preview_schema import PreviewRequest
 
 router = APIRouter(

@@ -1,4 +1,4 @@
-from services.ai_service import ai_service
+from services.llm.ai_service import ai_service
 
 
 INTENT_PROMPT = """
