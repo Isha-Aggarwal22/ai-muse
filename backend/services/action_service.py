@@ -10,12 +10,6 @@ def get_suggested_actions(message: str):
             "Generate Architecture"
         ]
 
-    if "api" in message:
-        return [
-            "Generate API Docs",
-            "Generate Test Cases",
-            "Generate Backend Code"
-        ]
 
     if "database" in message:
         return [

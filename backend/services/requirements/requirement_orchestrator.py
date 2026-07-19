@@ -4,42 +4,49 @@ from services.requirement_intelligence import (
 
 
 def understand_product(requirement_context: dict):
-    """
-    Stage 1
-    Understand the overall product.
-    """
+
+    requirement_context.setdefault("product_scope", {})
+
     return requirement_context
 
 
 def extract_requirements(requirement_context: dict):
-    """
-    Stage 2
-    Extract explicit requirements.
-    """
+
+    requirement_context.setdefault(
+        "explicit_requirements",
+        [],
+    )
+
     return requirement_context
 
 
 def infer_requirements(requirement_context: dict):
-    """
-    Stage 3
-    Infer common requirements.
-    """
+
+    requirement_context.setdefault(
+        "inferred_requirements",
+        [],
+    )
+
     return requirement_context
 
 
 def detect_gaps(requirement_context: dict):
-    """
-    Stage 4
-    Detect missing information.
-    """
+
+    requirement_context.setdefault(
+        "missing_requirements",
+        [],
+    )
+
     return requirement_context
 
 
 def plan_clarification(requirement_context: dict):
-    """
-    Stage 5
-    Decide whether clarification is required.
-    """
+
+    requirement_context.setdefault(
+        "clarification_questions",
+        [],
+    )
+
     return requirement_context
 
 

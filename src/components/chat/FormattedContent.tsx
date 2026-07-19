@@ -1,3 +1,8 @@
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import rehypeHighlight from "rehype-highlight";
+import "highlight.js/styles/github-dark.css";
+
 import { ApiArtifact } from "../artifacts/ApiArtifacts";
 
 export function FormattedContent({
@@ -5,13 +10,11 @@ export function FormattedContent({
 }: {
   content?: any;
 }) {
-  if (!content) {
-    return null;
-  }
+  if (!content) return null;
 
   let parsedContent = content;
 
-  // Convert JSON string from DB into object
+  // Parse JSON string from DB if possible
   if (typeof content === "string") {
     try {
       parsedContent = JSON.parse(content);
@@ -20,7 +23,7 @@ export function FormattedContent({
     }
   }
 
-  // API Artifact Renderer
+  // Render API artifacts
   if (
     typeof parsedContent === "object" &&
     parsedContent?.type === "api_design"
@@ -32,83 +35,55 @@ export function FormattedContent({
     );
   }
 
-  // Normal Chat / Code Block Rendering
-  const textContent =
-    typeof parsedContent === "string"
-      ? parsedContent
-      : JSON.stringify(parsedContent, null, 2);
+  // Extract text for normal chat responses
+  let textContent = "";
 
-  const blocks = textContent.split(/```/);
+  if (typeof parsedContent === "string") {
+    textContent = parsedContent;
+  } else if (
+    parsedContent &&
+    typeof parsedContent === "object" &&
+    "text" in parsedContent
+  ) {
+    textContent = String(parsedContent.text);
+  } else {
+    textContent = JSON.stringify(parsedContent, null, 2);
+  }
+
+  // Replace escaped newlines if present
+  textContent = textContent.replace(/\\n/g, "\n");
 
   return (
-    <div className="space-y-2">
-      {blocks.map((block: string, i: number) => {
-        if (i % 2 === 1) {
-          const firstNewline = block.indexOf("\n");
+    <div
+  className="
+    prose
+    prose-sm
+    dark:prose-invert
+    max-w-none
 
-          const code =
-            firstNewline >= 0
-              ? block.slice(firstNewline + 1)
-              : block;
+    prose-table:table-auto
+    prose-table:border-collapse
+    prose-table:w-full
 
-          return (
-            <pre
-              key={i}
-              className="overflow-x-auto rounded-lg bg-muted/70 p-3 font-mono text-xs leading-relaxed text-foreground"
-            >
-              <code>{code.trimEnd()}</code>
-            </pre>
-          );
-        }
+    prose-th:border
+    prose-th:px-3
+    prose-th:py-2
+    prose-th:bg-muted
+    prose-th:text-left
 
-        return (
-          <div
-            key={i}
-            className="space-y-2 whitespace-pre-wrap break-words"
-          >
-            {block.split(/\n{2,}/).map((para, j) => (
-              <p
-                key={j}
-                dangerouslySetInnerHTML={{
-                  __html: inlineFormat(para),
-                }}
-              />
-            ))}
-          </div>
-        );
-      })}
+    prose-td:border
+    prose-td:px-3
+    prose-td:py-2
+
+    prose-pre:overflow-x-auto
+  "
+>
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        rehypePlugins={[rehypeHighlight]}
+      >
+        {textContent}
+      </ReactMarkdown>
     </div>
   );
-}
-
-function inlineFormat(text: string) {
-  const escape = (s: string) =>
-    s
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
-
-  let out = escape(text);
-
-  out = out.replace(
-    /\*\*(.+?)\*\*/g,
-    "<strong>$1</strong>"
-  );
-
-  out = out.replace(
-    /(^|[^*])\*([^*\n]+)\*/g,
-    "$1<em>$2</em>"
-  );
-
-  out = out.replace(
-    /_(.+?)_/g,
-    "<em>$1</em>"
-  );
-
-  out = out.replace(
-    /`([^`]+)`/g,
-    '<code class="rounded bg-muted px-1 py-0.5 text-xs">$1</code>'
-  );
-
-  return out;
 }

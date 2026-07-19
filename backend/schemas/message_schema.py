@@ -22,7 +22,7 @@ class MessageResponse(BaseModel):
     chat_id: int
     role: str
     content: str
-
+    model: str | None = None
     artifact: ArtifactResponse | None = None
 
     class Config:

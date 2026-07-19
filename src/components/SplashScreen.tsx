@@ -1,14 +1,8 @@
-import { useEffect } from "react";
-
 interface Props {
   onDone: () => void;
 }
 
 export default function SplashScreen({ onDone }: Props) {
-  useEffect(() => {
-    const timer = setTimeout(onDone, 5000);
-    return () => clearTimeout(timer);
-  }, [onDone]);
 
   return (
     <div className="fixed inset-0 flex flex-col items-center justify-center bg-[#0A0A1A] z-50">

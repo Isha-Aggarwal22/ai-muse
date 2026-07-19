@@ -2,12 +2,11 @@ const API_URL = "http://localhost:8000";
 
 export async function getChats() {
   const response = await fetch(
-    `${API_URL}/chats`
+    `${API_URL}/chats`,
   );
 
   return response.json();
 }
-
 export async function createChat(
   title: string,
   model: string
@@ -64,22 +63,21 @@ export async function updateChat(
   export async function sendMessage(
     chatId: number,
     message: string,
-    model: string
+    model: string,
+    signal?: AbortSignal
   ) {
-    const response = await fetch(
-      "http://localhost:8000/chat",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          chat_id: chatId,
-          message,
-          model,
-        }),
-      }
-    );
+    const response = await fetch(`${API_URL}/chat`, {
+      method: "POST",
+      signal,
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        chat_id: chatId,
+        message,
+        model,
+      }),
+    });
   
     if (!response.ok) {
       throw new Error("Failed to send message");

@@ -23,7 +23,6 @@ const quickActions = [
   { icon: Smartphone, label: "iOS App", prompt: "Generate a premium iOS app", color: "from-blue-500 to-cyan-400" },
   { icon: Cpu, label: "Android App", prompt: "Generate a premium Android app", color: "from-green-500 to-emerald-400" },
   { icon: Globe, label: "Website", prompt: "Generate a premium website landing page", color: "from-purple-500 to-pink-400" },
-  { icon: Code2, label: "API", prompt: "Generate a REST API", color: "from-orange-500 to-yellow-400" },
   { icon: Layers, label: "Dashboard", prompt: "Generate a premium dashboard UI", color: "from-red-500 to-rose-400" },
   { icon: Zap, label: "Startup UI", prompt: "Generate a premium startup landing page", color: "from-indigo-500 to-violet-400" },
 ];
@@ -105,7 +104,7 @@ export default function WelcomeScreen({ model, suggestions, onPick , onFill }: P
   }, []);
 
   return (
-    <div className="relative mx-auto flex h-full max-w-4xl flex-col items-center justify-center px-4 py-8 text-center overflow-hidden">
+    <div className="relative mx-auto flex min-h-full max-w-4xl flex-col items-center justify-center px-4 py-8 text-center overflow-y-auto">
       
       {/* Animated canvas background */}
       <canvas ref={canvasRef} className="fixed inset-0 pointer-events-none opacity-40" />

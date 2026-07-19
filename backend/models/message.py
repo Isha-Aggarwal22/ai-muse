@@ -18,7 +18,7 @@ class Message(Base):
     role = Column(String, nullable=False)
 
     content = Column(Text, nullable=False)
-
+    model = Column(String, nullable=True)
     token_count = Column(Integer, default=0, nullable=True)
 
     created_at = Column(

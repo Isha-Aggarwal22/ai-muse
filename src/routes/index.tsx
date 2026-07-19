@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useRef, useEffect } from "react";
 import ArtifactCard from "@/components/artifacts/ArtifactCard";
-import ArtifactPreview from "@/components/artifacts/ArtifactPreview";
 import PreviewDialog from "@/components/preview/PreviewDialog";
 import WorkspaceHeader from "@/components/layout/WorkspaceHeader";
 import { useArtifacts } from "@/hooks/useArtifacts";
@@ -10,7 +9,6 @@ import TypingIndicator from "@/components/chat/TypingIndicator";
 import MessageBubble from "@/components/chat/MessageBubble";
 import { cn } from "@/lib/utils";
 import { useChat } from "@/hooks/useChat";
-import { getArtifacts } from "@/api/artifactApi";
 import { getMessages } from "@/api/chat/messageApi";
 import { useSendMessage } from "@/hooks/useSendMessage";
 import ChatSidebar from "@/components/chat/ChatSidebar";
@@ -21,9 +19,12 @@ import JSZip from "jszip";
 import FileSaver from "file-saver";
 import SplashScreen from "@/components/SplashScreen";
 import LoginScreen from "@/components/LoginScreen";
+import type { ModelId } from "@/types/model";
+import { MODELS } from "@/constants/models";
+import { API_BASE_URL } from "@/config/api";
+import { getCurrentUser } from "@/lib/authApi";
 
 
-const { saveAs } = FileSaver;
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -48,49 +49,6 @@ export const Route = createFileRoute("/")({
   }),
   component: ChatApp,
 });
-
-type ModelId = "openai" | "gemini" | "claude";
-
-interface ModelMeta {
-  id: ModelId;
-  name: string;
-  tagline: string;
-  accent: string;
-  ring: string;
-  dot: string;
-  glyph: string;
-}
-
-const MODELS: Record<ModelId, ModelMeta> = {
-  openai: {
-    id: "openai",
-    name: "OpenAI",
-    tagline: "GPT-style reasoning, broad knowledge, and creative output.",
-    accent: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30",
-    ring: "ring-emerald-500/40",
-    dot: "bg-emerald-500",
-    glyph: "GPT",
-  },
-  gemini: {
-    id: "gemini",
-    name: "Gemini",
-    tagline: "Google's multimodal model for fast, grounded responses.",
-    accent: "bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/30",
-    ring: "ring-sky-500/40",
-    dot: "bg-sky-500",
-    glyph: "GEM",
-  },
-  claude: {
-    id: "claude",
-    name: "Claude",
-    tagline: "Anthropic's thoughtful assistant with a calm, careful tone.",
-    accent: "bg-orange-500/15 text-orange-600 dark:text-orange-400 border-orange-500/30",
-    ring: "ring-orange-500/40",
-    dot: "bg-orange-500",
-    glyph: "CLA",
-  },
-};
-
 const SUGGESTIONS = [
   { title: "Explain LangChain", subtitle: "What it is & why it matters" },
   { title: "What is FastAPI?", subtitle: "A quick technical overview" },
@@ -109,9 +67,32 @@ function formatTime(ts: number) {
 
 function ChatApp() {
   const [showSplash, setShowSplash] = useState(true);
-  const [isLoggedIn, setIsLoggedIn] = useState(
-  () => localStorage.getItem("qicforge_auth") === "true"
-);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  useEffect(() => {
+    async function initializeApp() {
+      const token = localStorage.getItem("access_token");
+  
+      if (!token) {
+        setIsLoggedIn(false);
+        setShowSplash(false);
+        return;
+      }
+  
+      try {
+        await getCurrentUser();
+        setIsLoggedIn(true);
+      } catch {
+        localStorage.removeItem("access_token");
+        localStorage.removeItem("user");
+        setIsLoggedIn(false);
+      } finally {
+        setShowSplash(false);
+      }
+    }
+  
+    initializeApp();
+  }, []);
   const [dark, setDark] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -159,7 +140,7 @@ function ChatApp() {
     updateChatTitle,
   } = useChat(model);
 
-  const { send } = useSendMessage({
+  const { send , stopGenerating} = useSendMessage({
     activeId,
     model,
     updateActive,
@@ -254,7 +235,9 @@ function ChatApp() {
     useEffect(() => {
     if (!activeId) return;
   
-    fetch(`http://localhost:8000/chats/${activeId}/tokens`)
+    fetch(
+      `${API_BASE_URL}/chats/${activeId}/tokens`
+  )
       .then((res) => res.json())
       .then((data) => {
         setTotalTokens(data.total_tokens || 0);
@@ -334,7 +317,9 @@ function ChatApp() {
       window.removeEventListener("resize", handleResize);
     };
   }, []);
-  if (showSplash) return <SplashScreen onDone={() => setShowSplash(false)} />;
+  if (showSplash) {
+    return <SplashScreen onDone={() => {}} />;
+  }
   if (!isLoggedIn) return <LoginScreen onLogin={() => setIsLoggedIn(true)} />;  
 
   return (
@@ -448,6 +433,7 @@ function ChatApp() {
             textareaRef={textareaRef}
             onChange={setInput}
             onSend={() => send(input)}
+            onStop={stopGenerating}
             onKeyDown={handleKey}
           />
         </main>

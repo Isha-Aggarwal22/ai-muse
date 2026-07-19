@@ -1,13 +1,11 @@
 import { useState } from "react";
 import { Eye, EyeOff, Sparkles } from "lucide-react";
+import { login } from "../lib/authApi";
 
 interface Props {
   onLogin: () => void;
 }
 
-// Hardcoded credentials — change karo apne hisaab se
-const VALID_EMAIL = "admin@qicapp.com";
-const VALID_PASSWORD = "qicapp123";
 
 export default function LoginScreen({ onLogin }: Props) {
   const [email, setEmail] = useState("");
@@ -16,12 +14,53 @@ export default function LoginScreen({ onLogin }: Props) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleLogin = () => {
-    setLoading(true);
-    setTimeout(() => {
-      localStorage.setItem("qicforge_auth", "true");
+  const handleLogin = async () => {
+    setError("");
+  
+    if (!email.trim()) {
+        setError("Please enter your email address.");
+        return;
+    }
+    
+    if (!/\S+@\S+\.\S+/.test(email)) {
+        setError("Please enter a valid email address.");
+        return;
+    }
+    
+    if (!password.trim()) {
+        setError("Please enter your password.");
+        return;
+    }
+    
+    try {
+      setLoading(true);
+  
+      const response = await login(
+        email,
+        password
+      );
+  
+      localStorage.setItem(
+        "access_token",
+        response.access_token
+      );
+  
+      localStorage.setItem(
+        "user",
+        JSON.stringify(response.user)
+      );
+  
       onLogin();
-    }, 800);
+    } catch (error) {
+      if (error instanceof Error) {
+        setError(error.message);
+      } else {
+        setError("Something went wrong. Please try again.");
+      }
+    }
+    finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -70,7 +109,7 @@ export default function LoginScreen({ onLogin }: Props) {
                   placeholder="••••••••"
                   className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 pr-11 text-sm text-white placeholder:text-white/20 focus:outline-none focus:border-purple-500/50 transition-all"
                 />
-                <button
+                <button type="button"
                   onClick={() => setShowPass(!showPass)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/60 transition-colors"
                 >
@@ -80,7 +119,9 @@ export default function LoginScreen({ onLogin }: Props) {
             </div>
 
             {error && (
-              <p className="text-xs text-red-400 text-center">{error}</p>
+              <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-center text-sm text-red-300">
+                {error}
+              </div>
             )}
 
             <button

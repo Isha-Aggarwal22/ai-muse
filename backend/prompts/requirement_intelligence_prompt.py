@@ -101,7 +101,6 @@ artifact_type
 
 Possible values:
 - ui
-- api
 
 technology
 
@@ -126,7 +125,6 @@ Possible values:
 - landing_page
 - dashboard
 - mobile_application
-- api
 
 Infer these values from the user's request.
 
@@ -167,14 +165,6 @@ platform = web
 project_type = dashboard
 
 --------------------------
-
-User: Design a REST API
-
-artifact_type = api
-technology = api
-platform = backend
-project_type = api
-
 ==========================
 STEP 4 — Gap Analysis
 ==========================
@@ -283,22 +273,6 @@ technology = "react"
 platform = "web"
 
 ----------------------------------------
-
-If the user requests:
-
-- REST API
-- Backend
-- Express API
-- FastAPI
-- Django API
-
-Return
-
-artifact_type = "api"
-technology = "api"
-platform = "backend"
-
-
 ----------------------------------------
 CLARIFICATION RULES
 ----------------------------------------

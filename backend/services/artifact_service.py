@@ -6,10 +6,10 @@ from models.artifact import Artifact
 def save_artifact(
     db: Session,
     chat_id: int,
-    message_id: int,
     artifact_type: str,
     title: str,
-    content: dict,
+    content: str,
+    message_id: int | None = None,
 ):
 
     artifact = Artifact(
@@ -25,3 +25,15 @@ def save_artifact(
     db.refresh(artifact)
 
     return artifact
+
+def get_chat_artifacts(
+    db: Session,
+    chat_id: int,
+):
+    return (
+        db.query(Artifact)
+        .filter(
+            Artifact.chat_id == chat_id
+        )
+        .all()
+    )

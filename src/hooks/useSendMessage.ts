@@ -1,4 +1,5 @@
 import { sendMessage } from "@/api/chat/chatApi";
+import { useRef } from "react";
 
 interface Props {
     activeId: number | null;
@@ -22,6 +23,8 @@ export function useSendMessage({
     setIsTyping,
     setArtifacts,
 }: Props) {
+    const abortController = useRef<AbortController | null>(null);
+    const wasStopped = useRef(false);
 
     async function send(content: string) {
 
@@ -47,12 +50,17 @@ export function useSendMessage({
         setIsTyping(true);
 
         try {
-
+            wasStopped.current = false;
+            abortController.current = new AbortController();
             const data = await sendMessage(
                 activeId,
                 content,
-                model
+                model,
+                abortController.current.signal
             );
+            if (wasStopped.current) {
+                return;
+            }
 
             if (data.title) {
                 updateChatTitle(
@@ -65,7 +73,7 @@ export function useSendMessage({
                 id: crypto.randomUUID(),
                 role: "assistant",
                 content: data.response,
-                model,
+                model: data.model,
                 timestamp: Date.now(),
                 artifact: data.artifact,
             };
@@ -79,14 +87,24 @@ export function useSendMessage({
                 ],
             }));
 
-        } finally {
-
+        }
+        catch (err: any) {
+            if (err.name !== "AbortError") {
+                console.error(err);
+            }
+        }
+        finally {
             setIsTyping(false);
-
         }
     }
 
+    const stopGenerating = () => {
+        wasStopped.current = true;
+        abortController.current?.abort();
+    };
+    
     return {
         send,
+        stopGenerating,
     };
 }
