@@ -5,6 +5,7 @@ from models.chat import Chat
 from models.artifact import Artifact
 import logging
 import re
+from services.rag.rag_service import build_prompt
 
 logger = logging.getLogger(__name__)
 
@@ -174,12 +175,18 @@ def handle_conversation(
         response = generation["response"]
 
     else:
-        try:
+        try:          
+            rag_system_prompt = build_prompt(
+                chat_id=chat_id,
+                question=message,
+            )
             response = ai_service.generate(
                 model=model,
                 message=message,
                 context=context,
+                system_prompt=rag_system_prompt,
             )
+        
         except Exception:
             logger.exception("AI generation failed")
             response = (
