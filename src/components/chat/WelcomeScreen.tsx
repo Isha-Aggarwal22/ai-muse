@@ -105,7 +105,7 @@ export default function WelcomeScreen({ model, suggestions, onPick , onFill }: P
   }, []);
 
   return (
-    <div className="relative mx-auto flex h-full max-w-4xl flex-col items-center justify-center px-4 py-8 text-center overflow-hidden">
+    <div className="relative mx-auto flex min-h-full max-w-4xl flex-col items-center justify-center px-4 py-8 text-center overflow-y-auto">
       
       {/* Animated canvas background */}
       <canvas ref={canvasRef} className="fixed inset-0 pointer-events-none opacity-40" />

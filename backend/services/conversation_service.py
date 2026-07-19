@@ -79,6 +79,7 @@ def handle_conversation(
             chat_id=chat_id,
             role="assistant",
             content=json.dumps(response),
+            model=model,
         )
         db.add(assistant_message)
         db.commit()
@@ -109,7 +110,8 @@ def handle_conversation(
         assistant_message = Message(
             chat_id=chat_id,
             role="assistant",
-            content=content
+            content=content,
+            model=model,
         )
         db.add(assistant_message)
         db.commit()
@@ -138,6 +140,7 @@ def handle_conversation(
                 chat_id=chat_id,
                 role="assistant",
                 content=json.dumps("⚠️ Unable to generate the requested artifact right now. Please try again."),
+                model=model,
             )
             db.add(assistant_message)
             db.commit()
@@ -169,7 +172,8 @@ def handle_conversation(
     assistant_message = Message(
         chat_id=chat_id,
         role="assistant",
-        content=response if isinstance(response, str) else json.dumps(response)
+        content=response if isinstance(response, str) else json.dumps(response),
+        model=model,
     )
 
     db.add(assistant_message)

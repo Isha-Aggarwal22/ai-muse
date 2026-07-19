@@ -105,6 +105,7 @@ def get_messages(
                 "chat_id": message.chat_id,
                 "role": message.role,
                 "content": message.content,
+                "model": message.model,
                 "artifact": artifact,
             }
         )
