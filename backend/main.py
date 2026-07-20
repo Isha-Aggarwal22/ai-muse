@@ -74,3 +74,21 @@ def get_token_usage(
         "total_tokens": total,
         "estimated_cost": round(total * 0.000002, 4),
     }
+
+from sqlalchemy import text
+from database.database import engine
+
+@app.get("/debug-db")
+def debug_db():
+    with engine.connect() as conn:
+        db_name = conn.execute(text("SELECT current_database()")).scalar()
+        tables = conn.execute(text("""
+            SELECT table_name
+            FROM information_schema.tables
+            WHERE table_schema='public'
+        """)).fetchall()
+
+    return {
+        "database": db_name,
+        "tables": [t[0] for t in tables]
+    }
