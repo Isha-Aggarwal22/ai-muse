@@ -23,7 +23,7 @@ import type { ModelId } from "@/types/model";
 import { MODELS } from "@/constants/models";
 import { API_BASE_URL } from "@/config/api";
 import { getCurrentUser } from "@/lib/authApi";
-
+import { uploadDocument } from "@/api/document/documentApi";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -98,6 +98,8 @@ function ChatApp() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [model, setModel] = useState<ModelId>("openai");
   const [input, setInput] = useState("");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
 
   const [totalTokens, setTotalTokens] = useState(0);
@@ -175,6 +177,39 @@ function ChatApp() {
       e.preventDefault();
       send(input);
     }
+  };
+  const handleFileSelect = async (file: File) => {
+    if (!activeId) {
+      alert("Please create or select a chat first.");
+      return;
+    }
+  
+    try {
+      setIsUploading(true);
+  
+      await uploadDocument(activeId, file);
+  
+      setSelectedFile(file);
+  
+      alert("Document indexed successfully.");
+    
+    }
+    catch (err: any) {
+      console.error(err);
+  
+      if (err.response) {
+          console.log(err.response.data);
+          alert(JSON.stringify(err.response.data));
+      } else {
+          alert(err.message);
+      }
+  } 
+    finally {
+      setIsUploading(false);
+    }
+  };
+  const handleRemoveFile = () => {
+    setSelectedFile(null);
   };
 
   useEffect(() => {
@@ -435,6 +470,10 @@ function ChatApp() {
             onSend={() => send(input)}
             onStop={stopGenerating}
             onKeyDown={handleKey}
+            selectedFile={selectedFile}
+            isUploading={isUploading}
+            onFileSelect={handleFileSelect}
+            onRemoveFile={handleRemoveFile}
           />
         </main>
 
